@@ -16,6 +16,8 @@ import { createWhatsAppRepository } from '~/repositories/WhatsAppRepository'
 import { createAssistanceRepository } from '~/repositories/AssistanceRepository'
 import { createProfessionalRepository } from '~/repositories/ProfessionalRepository'
 import { createLogEntryRepository } from '~/repositories/LogEntryRepository'
+import { createWorkoutRepository } from '~/repositories/WorkoutRepository'
+import { createWorkoutExerciseRepository } from '~/repositories/WorkoutExerciseRepository'
 
 export function useRepository() {
   const { $api } = useApi()
@@ -44,5 +46,7 @@ export function useRepository() {
     Assistance: createAssistanceRepository($api),
     Professional: createProfessionalRepository($api),
     LogEntry: createLogEntryRepository($api),
+    Workout: createWorkoutRepository($api),
+    WorkoutExercise: createWorkoutExerciseRepository($api),
   }
 }

@@ -95,6 +95,22 @@ export class MenuService {
         })
       }
 
+      if (this.hasPermission('workout-my-index') || this.hasPermission('workout-index')) {
+        menu.push({
+          icon: 'mdi-dumbbell',
+          title: 'Mis Entrenamientos',
+          to: '/workout-my',
+        })
+      }
+
+      if (this.hasPermission('workout-exercise-index')) {
+        menu.push({
+          icon: 'mdi-format-list-bulleted',
+          title: 'Ejercicios',
+          to: '/workout-exercise',
+        })
+      }
+
       if (this.hasPermission('auditorium-index')) menu.push({ icon: 'mdi-seat', title: 'Auditorio', to: '/auditorium' })
       if (this.hasPermission('auditorium-event-index'))
         menu.push({

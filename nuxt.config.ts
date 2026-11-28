@@ -27,6 +27,9 @@ export default defineNuxtConfig({
   // of waiting for a change event that may never arrive.
   vite: {
     server: {
+      hmr: {
+        overlay: false,
+      },
       watch: {
         usePolling: true,
         interval: 300,

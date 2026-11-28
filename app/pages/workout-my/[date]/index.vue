@@ -1,0 +1,87 @@
+<template>
+  <VContainer :fluid="true">
+    <VSheet rounded class="pa-4" color="white">
+      <div class="d-flex align-center mb-4">
+        <VBtn id="wmy-detail-back-btn" icon variant="text" @click="navigateTo('/workout-my')"><VIcon>mdi-arrow-left</VIcon></VBtn>
+        <h1 class="text-h5 flex-grow-1 text-capitalize">{{ dateLabel }}</h1>
+        <VBtn id="wmy-detail-add-exercise-btn" color="success" variant="elevated" @click="addExercise">
+          <VIcon start>mdi-plus</VIcon>
+          Agregar ejercicio
+        </VBtn>
+      </div>
+      <div class="d-flex align-center py-2 border-b font-weight-bold">
+        <span class="flex-grow-1">Exercicio</span>
+        <span class="wmy-col">Reps</span>
+        <span class="wmy-col">Peso</span>
+        <span class="wmy-col">Total</span>
+        <span class="wmy-actions"></span>
+      </div>
+      <div v-for="workout in workouts" :key="workout.id">
+        <div v-for="(entry, index) in workout.entries ?? []" :key="entry.id ?? index" class="d-flex align-center py-2 border-b">
+          <span class="flex-grow-1">{{ entry.exercise?.name ?? 'Ejercicio eliminado' }}</span>
+          <span class="wmy-col">{{ entry.reps ?? '-' }}</span>
+          <span class="wmy-col">{{ entry.weight ?? '-' }} {{ entry.weight_unit }}</span>
+          <span class="wmy-col">{{ total(entry) }}</span>
+          <span class="wmy-actions">
+            <VBtn :id="`wmy-detail-edit-btn-${entry.id ?? index}`" icon class="mr-2" size="small" title="Editar" color="primary" @click="edit(workout)"><VIcon>mdi-pencil</VIcon></VBtn>
+            <VBtn :id="`wmy-detail-delete-btn-${entry.id ?? index}`" icon class="mr-2" size="small" color="error" title="Eliminar" @click="remove(workout)"><VIcon>mdi-delete</VIcon></VBtn>
+          </span>
+        </div>
+      </div>
+    </VSheet>
+    <WorkoutMyDialog
+      v-if="dialogOpen"
+      :loading="saving"
+      :workout="workout"
+      @save="saveWorkout"
+      @close="closeDialog"
+    />
+  </VContainer>
+</template>
+<script setup lang="ts">
+const route = useRoute()
+const date = route.params.date as string
+const dateLabel = computed(() => {
+  const day = new Date(`${date}T00:00:00`)
+  const weekday = day.toLocaleDateString('es-MX', { weekday: 'long' })
+  const rest = day.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/\./g, '')
+  return `${weekday} ${rest}`
+})
+const { Workout } = useRepository()
+const workouts = ref<any[]>([])
+const dialogOpen = ref(false)
+const saving = ref(false)
+const workout = ref<Record<string, unknown> | null>(null)
+const response = await Workout.index({ date, page: 1, itemsPerPage: 100 })
+workouts.value = response.data ?? []
+function addExercise() {
+  workout.value = { date, entries: [] }
+  dialogOpen.value = true
+}
+
+async function saveWorkout(item: Record<string, unknown>) {
+  saving.value = true
+  try {
+    if (item.id) await Workout.update(item.id as number, item)
+    else await Workout.create(item)
+    closeDialog()
+    const updated = await Workout.index({ date, page: 1, itemsPerPage: 100 })
+    workouts.value = updated.data ?? []
+  } finally {
+    saving.value = false
+  }
+}
+
+function closeDialog() { dialogOpen.value = false; workout.value = null }
+function edit(item: any) { workout.value = item; dialogOpen.value = true }
+function remove(workout: unknown) { navigateTo(`/workout-my?delete=${(workout as { id: number }).id}`) }
+function total(entry: any) {
+  if (!entry?.weight || !entry?.reps) return '-'
+  return `${Number(entry.weight) * Number(entry.reps)} ${entry.weight_unit === 'lb' ? 'lb' : 'kg'}`
+}
+</script>
+
+<style scoped>
+.wmy-col { flex: 0 0 110px; width: 110px; }
+.wmy-actions { display: flex; flex: 0 0 96px; justify-content: flex-end; align-items: center; width: 96px; }
+</style>

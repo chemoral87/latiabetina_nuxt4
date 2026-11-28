@@ -1,6 +1,5 @@
 <template>
   <VMenu
-    :id="id"
     ref="dateMenuRef"
     v-model="dateMenu"
     offset-y
@@ -10,7 +9,7 @@
   >
     <template #activator="{ props }">
       <VTextField
-        id="my-datep-formatteddate-tf-1"
+        :id="id"
         readonly
         :label="label"
         :rules="rules"
