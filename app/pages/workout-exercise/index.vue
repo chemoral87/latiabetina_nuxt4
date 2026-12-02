@@ -77,7 +77,10 @@
                   :src="photosOf(item)[0]"
                 />
                 <VCardItem>
-                  <VCardTitle class="text-subtitle-1">{{ item.name }}</VCardTitle>
+                  <VCardTitle class="text-subtitle-1">
+                    <VIcon v-if="gripIcon(item.grip)" size="18" class="mr-2" color="primary" :title="gripLabel(item.grip)">{{ gripIcon(item.grip) }}</VIcon>
+                    {{ item.name }}
+                  </VCardTitle>
                   <VCardSubtitle>
                     <VChip v-for="muscle in musclesOf(item)" :key="muscle" class="ma-1" size="small" variant="tonal">
                       {{ muscle }}
@@ -161,6 +164,7 @@
 
 <script setup lang="ts">
 import { buildApiParams } from '~/utils/buildApiParams'
+import { gripIcon, gripLabel } from '~/constants/workout'
 
 definePageMeta({
   title: 'Ejercicios',
@@ -192,7 +196,7 @@ const cardDeleteDialog = ref<Record<string, unknown>>({})
 const { highlightId, prependCreated, updateRow, removingId, removeWithAnimation } = useRowHighlight()
 
 const canManage = computed(() => auth.hasPermission('workout-exercise-manage'))
-const exercises = computed(() => (response.value.data ?? []) as Array<Record<string, unknown> & { id: number; name: string }>)
+const exercises = computed(() => (response.value.data ?? []) as Array<Record<string, unknown> & { id: number; name: string; grip?: string | null }>)
 
 function musclesOf(item: Record<string, unknown>): string[] {
   return Array.isArray(item.muscles) ? item.muscles as string[] : []

@@ -19,6 +19,11 @@
       :items-per-page-options="props.itemsPerPageOptions ?? [10, 15, 30]"
       @update:options="onUpdateOptions"
     >
+      <template #[`item.name`]="{ item }">
+        <VIcon v-if="gripIcon(item.grip)" size="18" class="mr-2" color="primary" :title="gripLabel(item.grip)">{{ gripIcon(item.grip) }}</VIcon>
+        {{ item.name }}
+      </template>
+
       <template #[`item.muscles`]="{ item }">
         <VChip v-for="m in musclesOf(item)" :key="m" class="ma-1" size="small" variant="tonal">
           {{ m }}
@@ -87,6 +92,7 @@
 
 <script setup lang="ts">
 import { rowPropsFor } from '~/composables/useRowHighlight'
+import { gripIcon, gripLabel } from '~/constants/workout'
 
 interface Header {
   title: string

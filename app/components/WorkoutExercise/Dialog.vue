@@ -39,6 +39,20 @@
             :disabled="saving || loading"
           />
 
+          <VSelect
+            id="wex-dialog-grip"
+            v-model="item.grip"
+            clearable
+            class="mb-2"
+            label="Agarre"
+            density="compact"
+            item-title="title"
+            item-value="value"
+            variant="outlined"
+            :items="GRIP_OPTIONS"
+            :disabled="saving || loading"
+          />
+
           <VFileInput
             id="wex-dialog-files"
             v-model="pendingFiles"
@@ -115,6 +129,7 @@
 <script setup lang="ts">
 import { useValidationErrors } from '~/composables/useValidationErrors'
 import { useVrules } from '~/composables/useVrules'
+import { GRIP_OPTIONS } from '~/constants/workout'
 
 interface PhotoItem {
   value: string
@@ -125,6 +140,7 @@ interface ExerciseItem {
   id?: number
   name?: string
   muscles?: string[]
+  grip?: string | null
   photos?: string[]
   photos_urls?: string[]
 }
@@ -171,6 +187,7 @@ onMounted(() => {
       id: source.id,
       name: source.name ?? '',
       muscles: source.muscles ?? [],
+      grip: source.grip ?? null,
     }
     const paths = source.photos ?? []
     const urls = source.photos_urls ?? []

@@ -18,7 +18,10 @@
       </div>
       <div v-for="workout in workouts" :key="workout.id">
         <div v-for="(entry, index) in workout.entries ?? []" :key="entry.id ?? index" class="d-flex align-center py-2 border-b">
-          <span class="flex-grow-1">{{ entry.exercise?.name ?? 'Ejercicio eliminado' }}</span>
+          <span class="flex-grow-1">
+            <VIcon v-if="gripIcon(entry.exercise?.grip)" size="16" class="mr-2" color="primary" :title="gripLabel(entry.exercise?.grip)">{{ gripIcon(entry.exercise?.grip) }}</VIcon>
+            {{ entry.exercise?.name ?? 'Ejercicio eliminado' }}
+          </span>
           <span class="wmy-col">{{ entry.reps ?? '-' }}</span>
           <span class="wmy-col">{{ entry.weight ?? '-' }} {{ entry.weight_unit }}</span>
           <span class="wmy-col">{{ total(entry) }}</span>
@@ -39,6 +42,8 @@
   </VContainer>
 </template>
 <script setup lang="ts">
+import { gripIcon, gripLabel } from '~/constants/workout'
+
 const route = useRoute()
 const date = route.params.date as string
 const dateLabel = computed(() => {

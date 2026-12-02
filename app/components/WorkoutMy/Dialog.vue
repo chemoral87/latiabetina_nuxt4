@@ -26,106 +26,135 @@
                 :rules="[vrules.requiredField('Fecha')]"
               />
             </VCol>
-            <VCol sm="6" cols="12">
-              <VTextarea
-                id="wmy-dialog-notes"
-                v-model="item.notes"
-                rows="1"
-                auto-grow
-                class="mb-2"
-                density="compact"
-                variant="outlined"
-                label="Notas (opcional)"
-                :disabled="saving || loading"
-              />
-            </VCol>
           </VRow>
 
-          <div class="d-flex align-center mb-2">
-            <span class="text-subtitle-2">Ejercicios</span>
-            <VSpacer />
-            <VBtn id="wmy-dialog-add-entry-btn" size="small" color="primary" variant="outlined" :disabled="saving || loading" @click="addRow">
-              <VIcon start>mdi-plus</VIcon>
-              Agregar
+          <div class="d-flex align-center mb-1">
+            <VBtn
+              id="wmy-dialog-toggle-notes-btn"
+              size="x-small"
+              variant="text"
+              color="primary"
+              :disabled="saving || loading"
+              :prepend-icon="showNotes ? 'mdi-chevron-up' : 'mdi-note-plus-outline'"
+              @click="showNotes = !showNotes"
+            >
+              {{ showNotes ? 'Ocultar nota' : 'Agregar nota' }}
             </VBtn>
           </div>
+          <VTextarea
+            v-if="showNotes"
+            id="wmy-dialog-notes"
+            v-model="item.notes"
+            rows="1"
+            auto-grow
+            class="mb-2"
+            density="compact"
+            variant="outlined"
+            label="Notas (opcional)"
+            :disabled="saving || loading"
+          />
 
-          <VRow v-for="(row, index) in rows" :key="index" class="mb-1" density="compact">
-            <VCol sm="6" cols="12">
-              <VSelect
-                :id="`wmy-dialog-exercise-${index}`"
-                v-model="row.workout_exercise_id"
-                item-value="id"
-                density="compact"
-                item-title="name"
-                label="Ejercicio"
-                variant="outlined"
-                :items="exerciseOptions"
-                :disabled="saving || loading"
-              />
-            </VCol>
-            <VCol sm="2" cols="5">
-              <VTextField
-                :id="`wmy-dialog-weight-${index}`"
-                v-model="row.weight"
-                min="0"
-                step="0.5"
-                label="Peso"
-                type="number"
-                density="compact"
-                variant="outlined"
-                :disabled="saving || loading"
-              />
-              <VSelect
-                :id="`wmy-dialog-weight-unit-${index}`"
-                v-model="row.weight_unit"
-                label="Unidad"
-                density="compact"
-                item-title="title"
-                item-value="value"
-                variant="outlined"
-                :items="weightUnits"
-                :disabled="saving || loading"
-              />
-            </VCol>
-            <VCol sm="2" cols="5">
-              <VTextField
-                :id="`wmy-dialog-reps-${index}`"
-                v-model="row.reps"
-                min="0"
-                label="Reps"
-                type="number"
-                density="compact"
-                variant="outlined"
-                :disabled="saving || loading"
-              />
-              <VTextField
-                :id="`wmy-dialog-duration-${index}`"
-                v-model="row.duration_seconds"
-                min="1"
-                step="1"
-                type="number"
-                density="compact"
-                variant="outlined"
-                :disabled="saving || loading"
-                label="Segundos (isométrico)"
-              />
-            </VCol>
-            <VCol sm="2" cols="2" class="d-flex align-center">
+          <div class="text-subtitle-2 my-2">Ejercicios</div>
+
+          <VCard v-for="(row, index) in rows" :key="index" class="pa-3 mb-2" variant="outlined">
+            <div class="d-flex align-center mb-1">
+              <span class="text-caption text-medium-emphasis">Ejercicio {{ index + 1 }}</span>
+              <VSpacer />
               <VBtn
                 :id="`wmy-dialog-remove-entry-btn-${index}`"
                 icon
-                size="small"
                 color="error"
+                size="x-small"
                 variant="text"
                 title="Quitar ejercicio"
                 :disabled="saving || loading"
                 @click="removeRow(index)"
               >
-                <VIcon>mdi-delete</VIcon>
+                <VIcon>mdi-delete-outline</VIcon>
               </VBtn>
-            </VCol>
-          </VRow>
+            </div>
+            <VRow density="compact">
+              <VCol cols="12">
+                <VCombobox
+                  :id="`wmy-dialog-exercise-${index}`"
+                  v-model="row.workout_exercise_id"
+                  clearable
+                  item-value="id"
+                  density="compact"
+                  label="Ejercicio"
+                  item-title="title"
+                  variant="outlined"
+                  :items="exerciseOptions"
+                  :disabled="saving || loading"
+                />
+              </VCol>
+              <VCol sm="3" cols="6">
+                <VTextField
+                  :id="`wmy-dialog-weight-${index}`"
+                  v-model="row.weight"
+                  min="0"
+                  step="0.5"
+                  label="Peso"
+                  type="number"
+                  density="compact"
+                  variant="outlined"
+                  :disabled="saving || loading"
+                />
+              </VCol>
+              <VCol sm="3" cols="6">
+                <VSelect
+                  :id="`wmy-dialog-weight-unit-${index}`"
+                  v-model="row.weight_unit"
+                  label="Unidad"
+                  density="compact"
+                  item-title="title"
+                  item-value="value"
+                  variant="outlined"
+                  :items="weightUnits"
+                  :disabled="saving || loading"
+                />
+              </VCol>
+              <VCol sm="3" cols="6">
+                <VTextField
+                  :id="`wmy-dialog-reps-${index}`"
+                  v-model="row.reps"
+                  min="0"
+                  label="Reps"
+                  type="number"
+                  density="compact"
+                  variant="outlined"
+                  :disabled="saving || loading"
+                />
+              </VCol>
+              <VCol sm="3" cols="6">
+                <VTextField
+                  :id="`wmy-dialog-duration-${index}`"
+                  v-model="row.duration_seconds"
+                  min="1"
+                  step="1"
+                  type="number"
+                  label="Segundos"
+                  density="compact"
+                  variant="outlined"
+                  :disabled="saving || loading"
+                />
+              </VCol>
+            </VRow>
+          </VCard>
+
+          <VBtn
+            id="wmy-dialog-add-entry-btn"
+            block
+            class="mb-1"
+            size="small"
+            color="primary"
+            variant="outlined"
+            :disabled="saving || loading"
+            @click="addRow"
+          >
+            <VIcon start>mdi-plus</VIcon>
+            Agregar ejercicio
+          </VBtn>
 
           <div v-if="entriesError" class="text-error text-caption">{{ entriesError }}</div>
         </VForm>
@@ -148,6 +177,7 @@
 <script setup lang="ts">
   import { useValidationErrors } from '~/composables/useValidationErrors'
   import { useVrules } from '~/composables/useVrules'
+  import { gripLabel } from '~/constants/workout'
 
   interface EntryRow {
     workout_exercise_id: number | string | null
@@ -192,13 +222,14 @@
   const formRef = ref()
   const saving = ref(false)
   const entriesError = ref('')
-  const exerciseOptions = ref<{ id: number; name: string }[]>([])
+  const exerciseOptions = ref<{ id: number; name: string; title: string }[]>([])
   const weightUnits = [
     { title: 'Libras (lb)', value: 'lb' },
     { title: 'Kilogramos (kg)', value: 'kg' },
   ]
   const rows = ref<EntryRow[]>([])
   const item = ref<WorkoutItem>({ date: today(), notes: '' })
+  const showNotes = ref(false)
 
   const isEditMode = computed(() => !!item.value.id)
   const formTitle = computed(() => (isEditMode.value ? 'Editar Entrenamiento' : 'Nuevo Entrenamiento'))
@@ -220,6 +251,7 @@
         date: source.date ?? today(),
         notes: source.notes ?? '',
       }
+      showNotes.value = !!source.notes
       rows.value = (source.entries ?? []).map(entry => ({
         workout_exercise_id: entry.workout_exercise_id,
         weight: entry.weight,
@@ -230,8 +262,11 @@
     }
     if (rows.value.length === 0) addRow()
 
-    const response = await WorkoutExercise.index<{ data: { id: number; name: string }[] }>({ itemsPerPage: -1 }).catch(() => null)
-    exerciseOptions.value = response?.data ?? []
+    const response = await WorkoutExercise.index<{ data: { id: number; name: string; grip?: string | null }[] }>({ itemsPerPage: -1 }).catch(() => null)
+    exerciseOptions.value = (response?.data ?? []).map(option => {
+      const gripText = gripLabel(option.grip)
+      return { ...option, title: gripText ? `${option.name} · ${gripText}` : option.name }
+    })
   })
 
   function today(): string {

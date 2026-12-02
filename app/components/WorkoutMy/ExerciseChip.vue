@@ -1,12 +1,19 @@
 <template>
   <VChip size="small" color="primary" variant="tonal" class="calendar-exercise">
-    <span class="calendar-exercise-name">{{ shortName }}</span>
+    <span class="calendar-exercise-name">
+      <VIcon v-if="icon" size="14" :title="label" class="calendar-exercise-grip">{{ icon }}</VIcon>
+      {{ shortName }}
+    </span>
     <strong>{{ exercise.total }} {{ exercise.unit }}</strong>
   </VChip>
 </template>
 
 <script setup lang="ts">
-  const props = defineProps<{ exercise: { name: string; total: number; unit: string } }>()
+  import { gripIcon, gripLabel } from '~/constants/workout'
+
+  const props = defineProps<{ exercise: { name: string; total: number; unit: string; grip?: string | null } }>()
+  const icon = computed(() => gripIcon(props.exercise.grip))
+  const label = computed(() => gripLabel(props.exercise.grip))
   const shortName = computed(() =>
     props.exercise.name
       .split(/\s+/)
@@ -35,6 +42,10 @@
     color: rgb(var(--v-theme-on-surface));
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .calendar-exercise-grip {
+    margin-inline-end: 2px;
+    vertical-align: text-bottom;
   }
   .calendar-exercise strong {
     color: rgb(var(--v-theme-primary));

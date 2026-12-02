@@ -18,7 +18,7 @@
 <script setup lang="ts">
 defineProps<{
   weekDays: string[]
-  weeks: { date: string; day: number; currentMonth: boolean; exercises: { name: string; total: number; unit: string }[] }[][]
+  weeks: { date: string; day: number; currentMonth: boolean; exercises: { name: string; total: number; unit: string; grip?: string | null }[] }[][]
   today: string
 }>()
 defineEmits<{ select: [date: string] }>()

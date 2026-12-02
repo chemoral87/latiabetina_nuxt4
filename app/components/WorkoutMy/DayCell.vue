@@ -13,14 +13,14 @@
       class="calendar-day-exercises"
       :aria-label="`Ver ${day.date}`"
       @click="$emit('select', day.date)">
-      <WorkoutMyExerciseChip v-for="exercise in day.exercises" :key="exercise.name" :exercise="exercise" />
+      <WorkoutMyExerciseChip v-for="exercise in day.exercises" :key="`${exercise.name}|${exercise.grip ?? ''}`" :exercise="exercise" />
     </button>
   </div>
 </template>
 
 <script setup lang="ts">
 defineProps<{
-  day: { date: string; day: number; currentMonth: boolean; exercises: { name: string; total: number; unit: string }[] }
+  day: { date: string; day: number; currentMonth: boolean; exercises: { name: string; total: number; unit: string; grip?: string | null }[] }
   today: string
 }>()
 defineEmits<{ select: [date: string] }>()

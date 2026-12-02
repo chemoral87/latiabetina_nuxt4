@@ -1,53 +1,51 @@
 <template>
   <VContainer class="" :fluid="true">
-    <VSheet class="pa-1" elevation="3" variant="outlined">
-      <VSheet class="pa-1" elevation="3">
-        <VRow density="compact">
-          <!-- Filter -->
-          <VCol md="2" cols="12">
-            <VTextField
-              id="rol-index-filterrole-tf-1"
-              v-model="filterInput"
-              clearable
-              hide-details
-              density="compact"
-              variant="outlined"
-              placeholder="Buscar rol..."
-              append-inner-icon="mdi-magnify"
-            />
-          </VCol>
+    <VSheet rounded class="pa-1" color="white" elevation="3">
+      <VRow density="compact">
+        <!-- Filter -->
+        <VCol md="2" cols="12">
+          <VTextField
+            id="rol-index-filterrole-tf-1"
+            v-model="filterInput"
+            clearable
+            hide-details
+            density="compact"
+            variant="outlined"
+            placeholder="Buscar rol..."
+            append-inner-icon="mdi-magnify"
+          />
+        </VCol>
 
-          <!-- Action buttons -->
-          <VCol cols="auto" class="d-flex align-center">
-            <VBtn id="rol-refresh-btn" class="mr-4" color="primary" :loading="loading" variant="outlined" @click="refreshRoles">
-              <VIcon start>mdi-reload</VIcon>
-              Refrescar
-            </VBtn>
-            <VBtn id="rol-new-btn" color="success" @click="newRole">
-              <VIcon start>mdi-plus</VIcon>
-              Nuevo Rol
-            </VBtn>
-          </VCol>
+        <!-- Action buttons -->
+        <VCol cols="auto" class="d-flex align-center">
+          <VBtn id="rol-refresh-btn" class="mr-4" color="primary" :loading="loading" variant="outlined" @click="refreshRoles">
+            <VIcon start>mdi-reload</VIcon>
+            Refrescar
+          </VBtn>
+          <VBtn id="rol-new-btn" color="success" @click="newRole">
+            <VIcon start>mdi-plus</VIcon>
+            Nuevo Rol
+          </VBtn>
+        </VCol>
 
-          <!-- Role table -->
-          <VCol cols="12">
-            <RoleTable
-              v-model:dialog-delete="roleDialogDelete"
-              :loading="loading"
-              :response="response"
-              :search="filterRole"
-              :removing-id="removingId"
-              :highlight-id="highlightId"
-              :initial-sort-by="lastOptions.sortBy"
-              @edit="editRole"
-              @delete="deleteRole"
-              @sorting="handleSorting"
-              @distribution="distributeRole"
-              @editPermissions="editRolePermissions"
-            />
-          </VCol>
-        </VRow>
-      </VSheet>
+        <!-- Role table -->
+        <VCol cols="12">
+          <RoleTable
+            v-model:dialog-delete="roleDialogDelete"
+            :loading="loading"
+            :response="response"
+            :search="filterRole"
+            :removing-id="removingId"
+            :highlight-id="highlightId"
+            :initial-sort-by="lastOptions.sortBy"
+            @edit="editRole"
+            @delete="deleteRole"
+            @sorting="handleSorting"
+            @distribution="distributeRole"
+            @editPermissions="editRolePermissions"
+          />
+        </VCol>
+      </VRow>
     </VSheet>
 
     <!-- Create/Edit dialog -->
@@ -115,7 +113,7 @@
               itemsPerPage: apiParams.itemsPerPage,
               sortBy: apiParams.sortBy ?? [],
               sortDesc: ((apiParams.sortDesc as string[]) ?? []).map(d => d === 'true'),
-            },
+            }
           )
           .catch(() => empty),
       { default: () => empty }

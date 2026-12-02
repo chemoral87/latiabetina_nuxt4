@@ -14,7 +14,7 @@ import { localDateTimeString } from '~/utils/date'
 
 definePageMeta({ title: 'Mis Entrenamientos', icon: 'mdi-dumbbell', permission: ['workout-my-index', 'workout-index'], middleware: ['authenticated', 'permission'] })
 
-interface Entry { weight?: number | string | null; weight_unit?: 'kg' | 'lb'; reps?: number | string | null; exercise?: { name?: string } | null }
+interface Entry { weight?: number | string | null; weight_unit?: 'kg' | 'lb'; reps?: number | string | null; duration_seconds?: number | string | null; exercise?: { name?: string; grip?: string | null } | null }
 interface Workout { id: number; date?: string; entries?: Entry[] }
 const { Workout } = useRepository()
 const auth = useAuthStore()
@@ -46,16 +46,24 @@ function changeMonth(offset: number) { month.value = new Date(month.value.getFul
 function openDate(date: string) { navigateTo(`/workout-my/${date}`) }
 
 function dayExercises(iso: string) {
-  const totals = new Map<string, { name: string; total: number; unit: string }>()
+  const totals = new Map<string, { name: string; total: number; unit: string; grip: string | null }>()
   for (const workout of response.value.data) {
     if (workout.date !== iso) continue
     for (const entry of workout.entries ?? []) {
-      if (!entry.weight || !entry.reps) continue
       const name = entry.exercise?.name ?? 'Ejercicio eliminado'
-      const unit = entry.weight_unit === 'lb' ? 'lb' : 'kg'
-      const current = totals.get(name) ?? { name, unit, total: 0 }
-      current.total += Number(entry.weight) * Number(entry.reps)
-      totals.set(name, current)
+      const grip = entry.exercise?.grip ?? null
+      const key = `${name}|${grip ?? ''}`
+      if (entry.weight && entry.reps) {
+        const unit = entry.weight_unit === 'lb' ? 'lb' : 'kg'
+        const current = totals.get(key) ?? { name, unit, total: 0, grip }
+        current.unit = unit
+        current.total += Number(entry.weight) * Number(entry.reps)
+        totals.set(key, current)
+      } else if (entry.duration_seconds) {
+        const current = totals.get(key) ?? { name, unit: 's', total: 0, grip }
+        current.total += Number(entry.duration_seconds)
+        totals.set(key, current)
+      }
     }
   }
   return [...totals.values()].map(item => ({ ...item, total: Math.round(item.total * 100) / 100 }))
