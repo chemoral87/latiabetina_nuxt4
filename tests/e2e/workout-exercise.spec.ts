@@ -1,32 +1,17 @@
 /**
  * Workout exercise catalog E2E.
  *
- * Signs in with E2E_EMAIL5 / E2E_PASSWORD5 (.env.test) — the account that holds
+ * Signs in with the workout account (E2E_CREDS=cred3 in .env.test) — it holds
  * `workout-exercise-index` / `workout-exercise-manage` — then verifies the
  * "Ejercicios" menu entry and runs the catalog CRUD through the UI.
  */
 import { test, expect, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { login } from './helpers/auth'
+import { loginCached } from './helpers/auth'
+import { creds } from './helpers/env'
 
-function fileEnv(): Record<string, string> {
-  const parsed: Record<string, string> = {}
-  try {
-    const raw = readFileSync(fileURLToPath(new URL('../../.env.test', import.meta.url)), 'utf8')
-    for (const line of raw.split(/\r?\n/)) {
-      const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/)
-      if (match) parsed[match[1]] = match[2].replace(/^(["'])(.*)\1$/, '$2')
-    }
-  } catch {
-    // no .env.test — fall back to process.env
-  }
-  return parsed
-}
-
-const file = fileEnv()
-const EMAIL5 = process.env.E2E_EMAIL5 || file.E2E_EMAIL5 || ''
-const PASS5 = process.env.E2E_PASSWORD5 || file.E2E_PASSWORD5 || ''
+const c = creds()
+const EMAIL = c.E2E_EMAIL ?? ''
+const PASS = c.E2E_PASSWORD ?? ''
 
 async function waitForApp(page: Page) {
   await page.waitForFunction(() => Boolean((document.getElementById('__nuxt') as { __vue_app__?: unknown } | null)?.__vue_app__))
@@ -36,10 +21,10 @@ let name = ''
 let edited = ''
 
 test.describe.serial('Workout exercise catalog', () => {
-  test.skip(!EMAIL5 || !PASS5, 'Set E2E_EMAIL5 / E2E_PASSWORD5 in .env.test to run this suite')
+  test.skip(!EMAIL || !PASS, 'Set E2E_CREDS=cred3 (EMAIL/PASSWORD) in .env.test to run this suite')
 
   test.beforeEach(async ({ page }) => {
-    await login(page, { email: EMAIL5, password: PASS5 })
+    await loginCached(page, { email: EMAIL, password: PASS })
   })
 
   test('shows the workouts menu entries', async ({ page }) => {

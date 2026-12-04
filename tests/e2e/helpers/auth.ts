@@ -3,31 +3,16 @@
  *
  * Not collected as a test: Playwright's default testMatch only picks `**\/*.spec.ts`.
  */
-import { expect, test, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import { devices, expect, test, type Browser, type BrowserContext, type Cookie, type Page } from '@playwright/test'
+import { creds, e2eEnv } from './env'
 
-/** Parse the gitignored .env.test so specs run without exporting env vars. */
-function fileEnv(): Record<string, string> {
-  const parsed: Record<string, string> = {}
-  try {
-    const raw = readFileSync(fileURLToPath(new URL('../../../.env.test', import.meta.url)), 'utf8')
-    for (const line of raw.split(/\r?\n/)) {
-      const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/)
-      if (match) parsed[match[1]] = match[2].replace(/^(["'])(.*)\1$/, '$2')
-    }
-  } catch {
-    // No .env.test — fall back to process.env only.
-  }
-  return parsed
-}
+// Resolved from .env.test by E2E_CREDS (see helpers/env.ts).
+const c = creds()
 
-const file = fileEnv()
+export const E2E_EMAIL = c.E2E_EMAIL ?? ''
+export const E2E_PASSWORD = c.E2E_PASSWORD ?? ''
 
-export const E2E_EMAIL = process.env.E2E_EMAIL || file.E2E_EMAIL || ''
-export const E2E_PASSWORD = process.env.E2E_PASSWORD || file.E2E_PASSWORD || ''
-
-export const apiBase = () => process.env.BASE_URL || file.BASE_URL || 'http://192.168.1.20:8001/api'
+export const apiBase = () => process.env.E2E_API_URL || process.env.BASE_URL || c.BASE_URL || e2eEnv.api
 
 export function hasCredentials(): boolean {
   return Boolean(E2E_EMAIL && E2E_PASSWORD)
@@ -51,10 +36,68 @@ export async function login(page: Page, credentials?: { email: string; password:
   await expect(page).toHaveURL(/\/dashboard/, { timeout: 15_000 })
 }
 
+/**
+ * One form login per account per worker. Playwright gives every test its own
+ * context, so the cheap path re-adds the captured cookies instead of retyping
+ * the login form.
+ */
+const sessions = new Map<string, Cookie[]>()
+
+/** Login, or restore the cached session for that account. Lands on /dashboard. */
+export async function loginCached(page: Page, credentials?: { email: string; password: string }): Promise<void> {
+  const email = credentials?.email ?? E2E_EMAIL
+  const cached = sessions.get(email)
+  if (cached) {
+    await page.context().addCookies(cached)
+    // Only the document is needed here; waiting for `load` hangs on the Vite
+    // dev server's asset re-requests over the mapped drive.
+    await page.goto('/dashboard', { waitUntil: 'domcontentloaded' })
+    // Clicking before hydration does nothing (no Vue handlers yet).
+    await page.waitForFunction(() => Boolean((document.getElementById('__nuxt') as { __vue_app__?: unknown } | null)?.__vue_app__))
+    return
+  }
+  await login(page, credentials)
+  sessions.set(email, await page.context().cookies())
+}
+
 /** beforeEach entry point: skip when credentials are absent, otherwise log in. */
 export async function loginOrSkip(page: Page): Promise<void> {
-  test.skip(!hasCredentials(), 'Set E2E_EMAIL and E2E_PASSWORD (or fill .env.test) to run this test')
-  await login(page)
+  test.skip(!hasCredentials(), 'Set E2E_CREDS to a .env.test set holding EMAIL and PASSWORD to run this test')
+  await loginCached(page)
+}
+
+/**
+ * One context and page for a whole serial suite instead of one per test, so a
+ * `--headed` run shows a single window and the login happens once:
+ *
+ *   const suite = sharedPage()
+ *   test.beforeAll(suite.open)
+ *   test.afterAll(suite.close)
+ *   test('task', async () => { await suite.page.locator('#x').click() })
+ *
+ * Tests then run in order in that one page — reach routes with `openDrawerLink`
+ * (SPA navigation), not `page.goto`, to avoid reloading.
+ */
+export function sharedPage(credentials?: { email: string; password: string }) {
+  let context: BrowserContext | undefined
+  let page: Page | undefined
+  return {
+    open: async ({ browser }: { browser: Browser }) => {
+      context = await browser.newContext({
+        ...devices['Desktop Chrome'],
+        baseURL: process.env.E2E_BASE_URL || e2eEnv.app,
+      })
+      page = await context.newPage()
+      await loginCached(page, credentials)
+    },
+    close: async () => {
+      await context?.close()
+    },
+    get page(): Page {
+      if (!page) throw new Error('sharedPage: run `test.beforeAll(suite.open)` first')
+      return page
+    },
+  }
 }
 
 /**
@@ -74,7 +117,10 @@ export async function permittedOrgFor(page: Page, ...permissions: string[]): Pro
 }
 
 export async function logoutLogin(page: Page): Promise<void> {
+  sessions.delete(E2E_EMAIL)
   await page.goto('/logout')
   await expect(page).toHaveURL(/\/login/, { timeout: 15_000 })
   await login(page)
+  // The logout invalidated the old cookies; cache the fresh session.
+  sessions.set(E2E_EMAIL, await page.context().cookies())
 }

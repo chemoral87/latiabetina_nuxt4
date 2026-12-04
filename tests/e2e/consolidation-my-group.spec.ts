@@ -13,30 +13,14 @@
  *   Both accounts must share at least one consolidator group.
  */
 import { test, expect, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { apiBase, authHeaders, login } from './helpers/auth'
+import { apiBase, authHeaders, loginCached } from './helpers/auth'
+import { creds } from './helpers/env'
 
-function fileEnv(): Record<string, string> {
-  const parsed: Record<string, string> = {}
-  try {
-    const raw = readFileSync(fileURLToPath(new URL('../../.env.test', import.meta.url)), 'utf8')
-    for (const line of raw.split(/\r?\n/)) {
-      const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/)
-      if (match) parsed[match[1]] = match[2].replace(/^(["'])(.*)\1$/, '$2')
-    }
-  } catch {
-    // no .env.test — fall back to process.env
-  }
-  return parsed
-}
+const c = creds()
 
-const file = fileEnv()
-const env = (key: string) => process.env[key] || file[key] || ''
-
-const CONSO1 = { email: env('E2E_EMAIL2'), password: env('E2E_PASSWORD2') }
-const CONSO4 = { email: env('E2E_EMAIL4'), password: env('E2E_PASSWORD4') }
-const ADMIN = { email: env('E2E_EMAIL'), password: env('E2E_PASSWORD') }
+const CONSO1 = { email: c.E2E_EMAIL2 ?? '', password: c.E2E_PASSWORD2 ?? '' }
+const CONSO4 = { email: c.E2E_EMAIL4 ?? '', password: c.E2E_PASSWORD4 ?? '' }
+const ADMIN = { email: c.E2E_EMAIL ?? '', password: c.E2E_PASSWORD ?? '' }
 
 async function waitForApp(page: Page) {
   await page.waitForFunction(() => Boolean((document.getElementById('__nuxt') as { __vue_app__?: unknown } | null)?.__vue_app__))
@@ -73,7 +57,7 @@ test.describe.serial('My consolidation — group-mate sharing', () => {
   })
 
   test('conso3 captures a sheet + member on CAM and a sheet on COM', async ({ page }) => {
-    await login(page, CONSO4)
+    await loginCached(page, CONSO4)
     const user = await authUser(page)
     const cam = orgIdByName(user.orgs, 'CAM')
     const com = orgIdByName(user.orgs, 'COM')
@@ -109,7 +93,7 @@ test.describe.serial('My consolidation — group-mate sharing', () => {
 
   test('conso1 reads the group-mate sheet through the my API, not the COM one', async ({ page }) => {
     test.skip(!camSheetId, 'no sheet was captured')
-    await login(page, CONSO1)
+    await loginCached(page, CONSO1)
     const headers = await authHeaders(page)
 
     const list = await page.request.get(`${apiBase()}/conso-sheet/my?itemsPerPage=-1`, { headers })
@@ -126,7 +110,7 @@ test.describe.serial('My consolidation — group-mate sharing', () => {
 
   test('conso1 opens the group-mate sheet details and sees its members', async ({ page }) => {
     test.skip(!camSheetId || !memberId, 'no sheet was captured')
-    await login(page, CONSO1)
+    await loginCached(page, CONSO1)
 
     await page.goto('/consolidation-my')
     await waitForApp(page)
@@ -167,7 +151,7 @@ test.describe.serial('My consolidation — group-mate sharing', () => {
     expect(outsiderSheetId).toBeGreaterThan(0)
 
     try {
-      await login(page, CONSO1)
+      await loginCached(page, CONSO1)
       const denied = await page.request.get(`${apiBase()}/conso-sheet/my/${outsiderSheetId}`, { headers: await authHeaders(page) })
       expect(denied.status(), 'a sheet from outside the consolidator group must stay hidden').toBe(404)
 
@@ -198,7 +182,7 @@ test.describe.serial('My consolidation — group-mate sharing', () => {
     const scratchId = Number((await created.json()).data.id)
 
     try {
-      await login(page, CONSO1)
+      await loginCached(page, CONSO1)
       await page.goto(`/church-member-my/${scratchId}`)
       // The button is SSR-rendered: without the hydration wait the first click
       // is dropped and the dialog never opens.
@@ -229,7 +213,7 @@ test.describe.serial('My consolidation — group-mate sharing', () => {
   })
 
   test('conso3 cleans up the captured sheets and member', async ({ page }) => {
-    await login(page, CONSO4)
+    await loginCached(page, CONSO4)
     const headers = await authHeaders(page)
     if (memberId) {
       const deleted = await page.request.delete(`${apiBase()}/church-member/my/${memberId}`, { headers })

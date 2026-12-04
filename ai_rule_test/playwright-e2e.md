@@ -2,7 +2,21 @@
 
 ## Required structure
 
-Every multi-action E2E workflow must use `test.describe.serial()` with one `test()` block per user-visible task.
+Every multi-action E2E workflow must use `test.describe.serial()` with one `test()` block per user-visible task, and all tasks must share one page:
+
+```ts
+const suite = sharedPage()            // helpers/auth.ts
+
+test.describe.serial('Role CRUD', () => {
+  test.beforeAll(suite.open)          // one context, one login, one window
+  test.afterAll(suite.close)
+
+  test('creates a role', async () => { ...suite.page... })
+  test('edits the role', async () => { ...suite.page... })
+})
+```
+
+One `test()` per task keeps each task as its own result line; the shared page keeps the headed run to a single window and skips re-login. Move between routes with `openDrawerLink` (`helpers/ui.ts`) — SPA navigation, not `page.goto`. Do not merge tasks into one `test()` with `test.step()`, and do not give each task its own context.
 
 Required task boundaries:
 
@@ -15,7 +29,7 @@ Required task boundaries:
 7. Return to the parent list
 8. Delete the parent record
 
-Each task must produce its own terminal checkmark through the configured step reporter or its own Playwright test result.
+Each task is its own `test()`, so the `list` reporter prints one numbered line per task with its own duration. Tasks share the page, so state carries forward: a task may rely on what an earlier one left on screen (a filter, an open list).
 
 ## State
 
@@ -25,14 +39,9 @@ Do not run dependent CRUD tests in parallel. Keep Playwright configured with `fu
 
 ## Authentication
 
-Use `E2E_EMAIL` and `E2E_PASSWORD`. Never hard-code credentials.
+Credentials come from the gitignored `.env.test`, grouped as `<SET>_FIELD` (e.g. `CRED1_EMAIL`). Pick the group with `E2E_CREDS`; pick the host with `E2E_ENV`. See `helpers/env.ts` and the E2E section of `README.md`. Never hard-code credentials.
 
-Each test suite must:
-
-- Navigate to `/login`.
-- Wait for Vue hydration with `networkidle`.
-- Log in using accessible textbox names.
-- Assert `/dashboard` before continuing.
+Suites log in through `sharedPage()` (`helpers/auth.ts`), which runs the form login once per account per worker and asserts `/dashboard`. Do not add a per-test `beforeEach` login: tasks share one page, so the session already carries over. Go from `/dashboard` to other routes with `openDrawerLink` (`helpers/ui.ts`), not `page.goto`.
 
 ## Permissions
 
@@ -66,16 +75,18 @@ Use random or future dates when the API enforces unique dates. Clean up created 
 
 ## Verification
 
-Run the focused spec first:
+Run the focused spec first, one file at a time (see the `e2e-steps` skill):
 
-```bash
-npx playwright test tests/e2e/<feature>.spec.ts --reporter=./reporters/steps.ts
+```powershell
+$env:E2E_ENV='DEV'; $env:E2E_CREDS='cred1'; npx playwright test tests/e2e/<feature>.spec.ts
 ```
+
+The default `list` reporter is what to read: one line per task. `--reporter=./reporters/steps.ts` adds a `✓` per `test.step()` and only applies to step-shaped specs; never combine it with `list`. Add `--headed` to watch a suite walk through its tasks in a single window.
 
 Then run all E2E tests:
 
 ```bash
-npx playwright test tests/e2e --reporter=./reporters/steps.ts
+npx playwright test tests/e2e
 ```
 
 A test is complete only when the focused test passes and no dependent test data remains.

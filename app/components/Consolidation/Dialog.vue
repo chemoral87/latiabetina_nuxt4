@@ -18,9 +18,10 @@
             class="mb-2"
             density="compact"
             variant="outlined"
+            prevent-auto-select
              label="Organización"
+             :permission="permission"
              :disabled="saving || loading"
-             permission="conso-sheet-index"
              :error-messages="errors?.org_id"
              :rules="[vrules.requiredField('Organización')]"
            />
@@ -83,8 +84,10 @@ const props = withDefaults(defineProps<{
   id?: string
   sheet?: Record<string, unknown>
   loading?: boolean
+  permission?: string
 }>(), {
   id: "con-dialo-dlg-1",
+  permission: "conso-sheet-index",
 })
 
 const emit = defineEmits<{

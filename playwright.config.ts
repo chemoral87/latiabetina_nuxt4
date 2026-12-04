@@ -1,4 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
+import { e2eEnv } from './tests/e2e/helpers/env'
+
+const local = e2eEnv.app.includes('localhost:3003')
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -8,7 +11,7 @@ export default defineConfig({
   workers: 1,
   reporter: 'list',
   use: {
-    baseURL: process.env.E2E_BASE_URL || 'http://localhost:3003',
+    baseURL: process.env.E2E_BASE_URL || e2eEnv.app,
     trace: 'on-first-retry',
     // Real Google Chrome. Headless by default; pass --headed for a visible window.
     channel: 'chrome',
@@ -20,10 +23,13 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
   ],
-  webServer: {
-    command: 'npm run dev',
-    url: 'http://localhost:3003',
-    reuseExistingServer: true,
-    timeout: 120_000,
-  },
+  // Only the DEV row needs the local dev server; TEST points at a live host.
+  webServer: local
+    ? {
+        command: 'npm run dev',
+        url: 'http://localhost:3003',
+        reuseExistingServer: true,
+        timeout: 120_000,
+      }
+    : undefined,
 })

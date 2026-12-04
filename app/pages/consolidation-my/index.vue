@@ -59,6 +59,7 @@
       id="cnm-sheet-dlg-1"
       :sheet="sheet"
       :loading="saving"
+      permission="conso-sheet-my-index"
       @save="saveSheet"
       @close="closeDialog"
     />

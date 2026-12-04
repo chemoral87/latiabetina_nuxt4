@@ -10,29 +10,13 @@
  *     church-member-my-index, church-member-my-manage
  */
 import { test, expect, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { apiBase, authHeaders, login } from './helpers/auth'
+import { apiBase, authHeaders, loginCached } from './helpers/auth'
+import { creds } from './helpers/env'
 
-function fileEnv(): Record<string, string> {
-  const parsed: Record<string, string> = {}
-  try {
-    const raw = readFileSync(fileURLToPath(new URL('../../.env.test', import.meta.url)), 'utf8')
-    for (const line of raw.split(/\r?\n/)) {
-      const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/)
-      if (match) parsed[match[1]] = match[2].replace(/^(["'])(.*)\1$/, '$2')
-    }
-  } catch {
-    // no .env.test — fall back to process.env
-  }
-  return parsed
-}
+const c = creds()
 
-const file = fileEnv()
-const env = (key: string) => process.env[key] || file[key] || ''
-
-const EMAIL = env('E2E_EMAIL3')
-const PASSWORD = env('E2E_PASSWORD3')
+const EMAIL = c.E2E_EMAIL3 ?? ''
+const PASSWORD = c.E2E_PASSWORD3 ?? ''
 
 async function waitForApp(page: Page) {
   await page.waitForFunction(() => Boolean((document.getElementById('__nuxt') as { __vue_app__?: unknown } | null)?.__vue_app__))
@@ -63,7 +47,7 @@ test.describe.serial('My consolidation — consolidator @ CAM', () => {
   test.beforeEach(async ({ page }) => {
     test.setTimeout(90_000)
     test.skip(!EMAIL || !PASSWORD, 'Set E2E_EMAIL3 and E2E_PASSWORD3 in .env.test to run this test')
-    await login(page, { email: EMAIL, password: PASSWORD })
+    await loginCached(page, { email: EMAIL, password: PASSWORD })
   })
 
   test('logs in and holds the my-scope grants on CAM', async ({ page }) => {
@@ -86,8 +70,8 @@ test.describe.serial('My consolidation — consolidator @ CAM', () => {
     const dialog = page.locator('#cnm-sheet-dlg-1')
     await expect(dialog).toBeVisible()
 
-    await dialog.locator('.v-field__input:has(#cmp-organization-select)').click()
-    await page.getByRole('option', { name: 'CAM', exact: true }).click()
+    // Single-org consolidator: org selector hidden, org resolved by backend.
+    await expect(dialog.locator('#cmp-organization-select')).toHaveCount(0)
 
     folio = String(Date.now())
     await dialog.getByRole('textbox', { name: 'Número de Folio' }).fill(folio)

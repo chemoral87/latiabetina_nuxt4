@@ -89,8 +89,13 @@ export E2E_EMAIL=""
 export E2E_PASSWORD=""
 npm run test:e2e -- --headed # visible Chrome window
 npx playwright test tests/e2e --workers=3
-npx playwright test tests/e2e/role.spec.ts
 npx playwright test tests/e2e/assistance.spec.ts
 npx playwright test tests/e2e/consolidator-group.spec.ts
+
+
+set E2E_ENV=DEV && set E2E_CREDS=cred1 && npm run test:e2e -- tests/e2e/organization.spec.ts --headed
+set E2E_ENV=DEV && set E2E_CREDS=cred1 && npm run test:e2e -- tests/e2e/user.spec.ts --headed
+set E2E_ENV=DEV && set E2E_CREDS=cred1 && npm run test:e2e -- tests/e2e/role.spec.ts --headed
+set E2E_ENV=DEV && set E2E_CREDS=cred1 && npm run test:e2e -- tests/e2e/permission.spec.ts --headed
 
 ```

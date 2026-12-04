@@ -14,35 +14,19 @@
  *   All three must share the same org.
  */
 import { test, expect, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { apiBase, authHeaders, permittedOrgFor, login } from './helpers/auth'
+import { apiBase, authHeaders, permittedOrgFor, loginCached } from './helpers/auth'
+import { creds } from './helpers/env'
 
 // ── env helpers ────────────────────────────────────────────────────────────
 
-function fileEnv(): Record<string, string> {
-  const parsed: Record<string, string> = {}
-  try {
-    const raw = readFileSync(fileURLToPath(new URL('../../.env.test', import.meta.url)), 'utf8')
-    for (const line of raw.split(/\r?\n/)) {
-      const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/)
-      if (match) parsed[match[1]] = match[2].replace(/^(["'])(.*)\1$/, '$2')
-    }
-  } catch {
-    // no .env.test — fall back to process.env
-  }
-  return parsed
-}
+const c = creds()
 
-const file = fileEnv()
-const env = (key: string) => process.env[key] || file[key] || ''
-
-const EMAIL1 = env('E2E_EMAIL')
-const PASS1 = env('E2E_PASSWORD')
-const EMAIL2 = env('E2E_EMAIL2')
-const PASS2 = env('E2E_PASSWORD2')
-const EMAIL3 = env('E2E_EMAIL3')
-const PASS3 = env('E2E_PASSWORD3')
+const EMAIL1 = c.E2E_EMAIL ?? ''
+const PASS1 = c.E2E_PASSWORD ?? ''
+const EMAIL2 = c.E2E_EMAIL2 ?? ''
+const PASS2 = c.E2E_PASSWORD2 ?? ''
+const EMAIL3 = c.E2E_EMAIL3 ?? ''
+const PASS3 = c.E2E_PASSWORD3 ?? ''
 
 function hasAllCredentials() {
   return Boolean(EMAIL1 && PASS1 && EMAIL2 && PASS2 && EMAIL3 && PASS3)
@@ -82,7 +66,7 @@ test.describe.serial('Consolidator Group flow', () => {
   // ── STEP 1: E2E_EMAIL creates the group ──────────────────────────────────
 
   test('EMAIL1 creates a consolidator group with EMAIL2 and EMAIL3', async ({ page }) => {
-    await login(page, { email: EMAIL1, password: PASS1 })
+    await loginCached(page, { email: EMAIL1, password: PASS1 })
     const headers = await authHeaders(page)
 
     // Resolve a shared org
@@ -124,7 +108,7 @@ test.describe.serial('Consolidator Group flow', () => {
   // ── STEP 2: E2E_EMAIL2 creates a conso-sheet and adds a member ───────────
 
   test('EMAIL2 creates a conso-sheet and adds a member', async ({ page }) => {
-    await login(page, { email: EMAIL2, password: PASS2 })
+    await loginCached(page, { email: EMAIL2, password: PASS2 })
     const headers = await authHeaders(page)
 
     // Verify EMAIL2 has an org in common with EMAIL1
@@ -171,7 +155,7 @@ test.describe.serial('Consolidator Group flow', () => {
   // ── STEP 3: E2E_EMAIL3 sees the member on /tracking ──────────────────────
 
   test('EMAIL3 can see the member on the tracking page', async ({ page }) => {
-    await login(page, { email: EMAIL3, password: PASS3 })
+    await loginCached(page, { email: EMAIL3, password: PASS3 })
 
     await page.goto('/tracking')
     await waitForApp(page)
@@ -192,7 +176,7 @@ test.describe.serial('Consolidator Group flow', () => {
 
   test('EMAIL1 cleans up the group', async ({ page }) => {
     test.skip(groupId === 0, 'Group was not created — nothing to clean up')
-    await login(page, { email: EMAIL1, password: PASS1 })
+    await loginCached(page, { email: EMAIL1, password: PASS1 })
     const headers = await authHeaders(page)
 
     const res = await page.request.delete(`${apiBase()}/consolidator-group/${groupId}`, { headers })
