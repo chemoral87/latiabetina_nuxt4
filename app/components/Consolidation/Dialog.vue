@@ -13,17 +13,17 @@
           <OrganizationSelect
             v-model="item.org_id"
             hide-one
-            required
             autofocus
             class="mb-2"
             density="compact"
             variant="outlined"
             prevent-auto-select
-             label="Organización"
+            label="Organización"
+             :required="!singleOrg"
              :permission="permission"
              :disabled="saving || loading"
              :error-messages="errors?.org_id"
-             :rules="[vrules.requiredField('Organización')]"
+             :rules="singleOrg ? [] : [vrules.requiredField('Organización')]"
            />
            <VTextField
             id="con-dialog-folio-number"
@@ -97,6 +97,8 @@ const emit = defineEmits<{
 
 const { errors, clearErrors } = useValidationErrors()
 const { vrules } = useVrules()
+const auth = useAuthStore()
+const singleOrg = computed(() => (auth.orgIdsFor(props.permission ?? "conso-sheet-index") ?? []).length === 1)
 
 const formRef = ref()
 const item = ref<SheetItem>({
@@ -147,6 +149,9 @@ function close() {
 }
 
 async function save() {
+  if (singleOrg.value && !item.value.org_id) {
+    item.value.org_id = auth.orgIdsFor(props.permission ?? "conso-sheet-index")[0] ?? null
+  }
   if (saving.value || props.loading) return
   const { valid } = await formRef.value?.validate() ?? { valid: false }
   if (!valid) return
