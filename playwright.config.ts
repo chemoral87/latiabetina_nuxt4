@@ -9,7 +9,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: 1,
-  reporter: 'list',
+  reporter: './reporters/steps.ts',
   use: {
     baseURL: process.env.E2E_BASE_URL || e2eEnv.app,
     trace: 'on-first-retry',
