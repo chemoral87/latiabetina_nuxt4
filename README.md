@@ -97,5 +97,6 @@ set E2E_ENV=DEV && set E2E_CREDS=cred1 && npm run test:e2e -- tests/e2e/organiza
 set E2E_ENV=DEV && set E2E_CREDS=cred1 && npm run test:e2e -- tests/e2e/user.spec.ts --headed
 set E2E_ENV=DEV && set E2E_CREDS=cred1 && npm run test:e2e -- tests/e2e/role.spec.ts --headed
 set E2E_ENV=DEV && set E2E_CREDS=cred1 && npm run test:e2e -- tests/e2e/permission.spec.ts --headed
+set E2E_ENV=DEV && set E2E_CREDS=cred1 && npm run test:e2e -- tests/e2e/profile-enable.spec.ts --headed
 
 ```

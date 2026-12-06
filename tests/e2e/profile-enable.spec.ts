@@ -1,10 +1,13 @@
 import { test, expect } from '@playwright/test'
-import { E2E_EMAIL, apiBase, authHeaders, loginOrSkip, logoutLogin } from './helpers/auth'
+import { E2E_EMAIL, apiBase, authHeaders, sharedPage, logoutLogin } from './helpers/auth'
+import { openDrawerLink } from './helpers/ui'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function items(payload: any) {
   return Array.isArray(payload) ? payload : (payload.data?.data ?? payload.data ?? [])
 }
+
+const suite = sharedPage()
 
 test.describe.serial('Profile enable/disable on account', () => {
   let userId = ''
@@ -21,11 +24,15 @@ test.describe.serial('Profile enable/disable on account', () => {
   let consolidadorOnlyInCam = false
   let hasCamPerm = false
 
-  test.beforeEach(async ({ page }) => {
-    await loginOrSkip(page)
+  test.beforeAll(suite.open)
+  test.afterAll(suite.close)
+
+  test('logs in as admin', async () => {
+    await expect(suite.page).toHaveURL(/\/dashboard/)
   })
 
-  test('prepares disabled CAM profile with role consolidador', async ({ page }) => {
+  test('prepares disabled CAM profile with role consolidador', async () => {
+    const page = suite.page
     const headers = await authHeaders(page)
 
     const users = items(
@@ -91,9 +98,9 @@ test.describe.serial('Profile enable/disable on account', () => {
     expect(check.end_date, 'profile end_date is yesterday (disabled)').toBe(yesterday)
   })
 
-  test('disabled — /account shows no CAM role', async ({ page }) => {
-    await page.goto('/account')
-    await page.waitForLoadState('networkidle')
+  test('disabled — /account shows no CAM role', async () => {
+    const page = suite.page
+    await openDrawerLink(page, 'Mi Perfil')
     await expect(page.locator(`#chip-acc-role-org-${camOrgId}`)).toHaveCount(0)
     await expect(page.locator(`#chip-acc-permission-org-${camOrgId}`)).toHaveCount(0)
     if (consolidadorOnlyInCam) {
@@ -101,7 +108,8 @@ test.describe.serial('Profile enable/disable on account', () => {
     }
   })
 
-  test('enabled — /account shows CAM role again', async ({ page }) => {
+  test('enabled — /account shows CAM role again', async () => {
+    const page = suite.page
     const headers = await authHeaders(page)
     const enable = await page.request.put(`${apiBase()}/profile/${userId}/${profileId}`, {
       headers,
@@ -116,8 +124,7 @@ test.describe.serial('Profile enable/disable on account', () => {
     )
 
     await logoutLogin(page)
-    await page.goto('/account')
-    await page.waitForLoadState('networkidle')
+    await openDrawerLink(page, 'Mi Perfil')
     await expect(page.locator(`#chip-acc-role-org-${camOrgId}`).first()).toBeVisible()
     if (consolidadorOnlyInCam) {
       await expect(page.locator(`#chip-acc-role-${consolidadorRoleName}`).first()).toBeVisible()
@@ -127,7 +134,8 @@ test.describe.serial('Profile enable/disable on account', () => {
     }
   })
 
-  test('restores profile', async ({ page }) => {
+  test('restores profile', async () => {
+    const page = suite.page
     const headers = await authHeaders(page)
     const restore = await page.request.put(`${apiBase()}/profile/${userId}/${profileId}`, {
       headers,

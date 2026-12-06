@@ -15,6 +15,7 @@ const suite = sharedPage()
 test.describe.serial('Role CRUD', () => {
   let name = ''
   let edited = ''
+  let permName = ''
   let canDelete = false
 
   test.beforeAll(suite.open)
@@ -61,6 +62,40 @@ test.describe.serial('Role CRUD', () => {
     await expect(suite.page.getByRole('row').filter({ hasText: edited })).toHaveCount(1)
   })
 
+  test('adds a permission to the role', async () => {
+    permName = `e2e-perm-${Date.now()}`
+    await suite.page.getByPlaceholder('Buscar rol...').fill(edited)
+    await expect(suite.page.getByRole('row').filter({ hasText: edited })).toHaveCount(1)
+    await suite.page.getByRole('row').filter({ hasText: edited }).getByTitle('Permisos').click()
+    await expect(suite.page).toHaveURL(/\/role\/\d+\/children/)
+    await suite.page.locator('#rol-index-newpermissionname-tf-1').fill(permName)
+    await suite.page.locator('#roldtl-create-perm-btn').click()
+    await expect(suite.page.getByText(permName).first()).toBeVisible()
+    await suite.page.locator('#roldtl-save-btn').click()
+    await expect(suite.page).toHaveURL(/\/role$/)
+  })
+
+  test('removes a permission from the role and saves', async () => {
+    await suite.page.getByPlaceholder('Buscar rol...').fill(edited)
+    await expect(suite.page.getByRole('row').filter({ hasText: edited })).toHaveCount(1)
+    await suite.page.getByRole('row').filter({ hasText: edited }).getByTitle('Permisos').click()
+    await expect(suite.page).toHaveURL(/\/role\/\d+\/children/)
+    // The created permission is selected as a chip; close it to deselect.
+    await suite.page.getByRole('button', { name: 'Cerrar' }).click()
+    await suite.page.locator('#roldtl-save-btn').click()
+    await expect(suite.page).toHaveURL(/\/role$/)
+  })
+
+  test('validates the permission was removed', async () => {
+    await suite.page.getByPlaceholder('Buscar rol...').fill(edited)
+    await expect(suite.page.getByRole('row').filter({ hasText: edited })).toHaveCount(1)
+    await suite.page.getByRole('row').filter({ hasText: edited }).getByTitle('Permisos').click()
+    await expect(suite.page).toHaveURL(/\/role\/\d+\/children/)
+    await expect(suite.page.locator('#cmp-role-combobox').getByText(permName)).toHaveCount(0)
+    await suite.page.locator('#roldtl-cancel-btn').click()
+    await expect(suite.page).toHaveURL(/\/role$/)
+  })
+
   test('deletes the role', async () => {
     test.skip(!canDelete, 'Account lacks role-delete permission')
     await suite.page.getByPlaceholder('Buscar rol...').fill(edited)
@@ -68,6 +103,12 @@ test.describe.serial('Role CRUD', () => {
     await expect(suite.page.locator('#dialo-delet-dlg-1')).toBeVisible()
     await expect(suite.page.locator('#dialo-delet-dlg-1')).toContainText(edited)
     await suite.page.locator('#dialog-delete-yes-btn').click()
+    await expect(suite.page.getByRole('row').filter({ hasText: edited })).toHaveCount(0, { timeout: 15_000 })
+  })
+
+  test('validates the role was deleted', async () => {
+    test.skip(!canDelete, 'Account lacks role-delete permission')
+    await suite.page.getByPlaceholder('Buscar rol...').fill(edited)
     await expect(suite.page.getByRole('row').filter({ hasText: edited })).toHaveCount(0, { timeout: 15_000 })
   })
 })
