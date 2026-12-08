@@ -197,6 +197,10 @@
                   <template #prepend><VIcon size="small">mdi-format-page-break</VIcon></template>
                   <VListItemTitle>Romper línea</VListItemTitle>
                 </VListItem>
+                <VListItem :disabled="disabled || li === section.lines.length - 1" @click="splitSectionAtLine(si, li); openDropdown = null">
+                  <template #prepend><VIcon size="small">mdi-plus-box-multiple-outline</VIcon></template>
+                  <VListItemTitle>Nueva Sección</VListItemTitle>
+                </VListItem>
                 <VDivider />
                 <VListItem :disabled="disabled || li === 0" @click="pasteLineUp(section, li); openDropdown = null">
                   <template #prepend><VIcon size="small">mdi-content-paste</VIcon></template>
@@ -509,6 +513,13 @@ function breakLine(section: SongSection, index: number) {
     newLineItem.syllables[i]!.notes = [...(removed[i]!.notes || [])]
   }
   section.lines.splice(index + 1, 0, newLineItem)
+  clearActiveSyllable()
+}
+function splitSectionAtLine(sectionIndex: number, lineIndex: number) {
+  const section = content.value.sections[sectionIndex]
+  if (!section) return
+  const moved = section.lines.splice(lineIndex + 1)
+  content.value.sections.splice(sectionIndex + 1, 0, newSection(`Sección ${content.value.sections.length + 1}`, moved))
   clearActiveSyllable()
 }
 function parseLineFromText(text: string): SongLine {

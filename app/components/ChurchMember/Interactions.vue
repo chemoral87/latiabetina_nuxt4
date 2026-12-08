@@ -1,67 +1,79 @@
 <template>
   <VSheet rounded class="pa-1" color="white" elevation="3">
-    <div class="text-subtitle-1 font-weight-medium d-flex align-center">
-      <VIcon start size="small" color="primary">mdi-history</VIcon>
-      Interacciones
-    </div>
-    <VDivider class="my-2" />
-    <div>
-      <VRow id="cmm-logs-controls-row" density="compact" class="w-100 align-center">
-        <VCol cols="12" sm="auto">
-          <VBtn id="cmm-refresh-logs-btn" color="primary" variant="outlined" :loading="loadingLogs" @click="emit('refresh')">
-            <VIcon start>mdi-reload</VIcon>
-            Refrescar
-          </VBtn>
-        </VCol>
-        <VCol sm="4" cols="12">
-          <VTextField
-            id="cmm-message-input"
-            v-model="message"
-            clearable
-            hide-details
-            density="compact"
-            variant="outlined"
-            placeholder="Mensaje..."
-            append-inner-icon="mdi-message-text-outline"
-          />
-        </VCol>
+    <VRow id="cmm-logs-controls-row" density="compact" class="w-100 align-center">
+      <VCol order="1" cols="auto" class="text-subtitle-1 font-weight-medium d-flex align-center">
+        <VIcon start size="small" color="primary">mdi-history</VIcon>
+        Interacciones
+      </VCol>
+      <VCol order="2" cols="auto" order-sm="4" class="ml-auto ml-sm-0">
+        <VBtn id="cmm-refresh-logs-btn" color="primary" variant="outlined" :loading="loadingLogs" @click="emit('refresh')">
+          <VIcon start>mdi-reload</VIcon>
+          Refrescar
+        </VBtn>
+      </VCol>
+      <VCol cols="12" order="3" class="py-0">
+        <VDivider class="my-2" />
+      </VCol>
+      <VCol sm="4" cols="7" order="4" order-sm="5">
+        <VTextarea
+          id="cmm-message-input"
+          v-model="message"
+          rows="2"
+          auto-grow
+          clearable
+          hide-details
+          density="compact"
+          variant="outlined"
+          placeholder="Mensaje..."
+          append-inner-icon="mdi-message-text-outline"
+        />
+      </VCol>
 
-        <VCol ga-2 cols="12" sm="auto" class="d-flex justify-center justify-sm-end ga-2 mb-1">
-          <VTooltip location="top">
-            <template #activator="{ props }">
-              <VBtn v-if="phoneDigits" id="cmm-whatsapp-btn" icon color="green" variant="outlined" v-bind="props" @click="openContact('whatsapp')">
-                <VIcon>mdi-whatsapp</VIcon>
-              </VBtn>
-            </template>
-            <span>WhatsApp</span>
-          </VTooltip>
-          <VTooltip location="top">
-            <template #activator="{ props }">
-              <VBtn v-if="phoneDigits" id="cmm-sms-btn" icon color="teal" variant="outlined" v-bind="props" @click="openContact('sms')">
-                <VIcon>mdi-message-text</VIcon>
-              </VBtn>
-            </template>
-            <span>Mensaje</span>
-          </VTooltip>
-          <VTooltip location="top">
-            <template #activator="{ props }">
-              <VBtn v-if="phoneDigits" id="cmm-call-btn" icon color="primary" variant="outlined" v-bind="props" @click="openContact('llamada')">
-                <VIcon>mdi-phone</VIcon>
-              </VBtn>
-            </template>
-            <span>Llamar</span>
-          </VTooltip>
-          <VTooltip location="top">
-            <template #activator="{ props }">
-              <VBtn id="cmm-face-to-face-btn" icon variant="outlined" color="deep-orange" v-bind="props" @click="openContact('presencial')">
-                <VIcon>mdi-account-group</VIcon>
-              </VBtn>
-            </template>
-            <span>Presencial</span>
-          </VTooltip>
-        </VCol>
-      </VRow>
-    </div>
+      <VCol cols="5" order="5" sm="auto" order-sm="6">
+        <VRow density="compact" class="justify-center">
+          <VCol v-if="phoneDigits" cols="6" sm="auto" class="d-flex justify-center">
+            <VTooltip location="top">
+              <template #activator="{ props }">
+                <VBtn id="cmm-whatsapp-btn" icon color="green" variant="outlined" v-bind="props" @click="openContact('whatsapp')">
+                  <VIcon>mdi-whatsapp</VIcon>
+                </VBtn>
+              </template>
+              <span>WhatsApp</span>
+            </VTooltip>
+          </VCol>
+          <VCol v-if="phoneDigits" cols="6" sm="auto" class="d-flex justify-center">
+            <VTooltip location="top">
+              <template #activator="{ props }">
+                <VBtn id="cmm-sms-btn" icon color="teal" variant="outlined" v-bind="props" @click="openContact('sms')">
+                  <VIcon>mdi-message-text</VIcon>
+                </VBtn>
+              </template>
+              <span>Mensaje</span>
+            </VTooltip>
+          </VCol>
+          <VCol v-if="phoneDigits" cols="6" sm="auto" class="d-flex justify-center">
+            <VTooltip location="top">
+              <template #activator="{ props }">
+                <VBtn id="cmm-call-btn" icon color="primary" variant="outlined" v-bind="props" @click="openContact('llamada')">
+                  <VIcon>mdi-phone</VIcon>
+                </VBtn>
+              </template>
+              <span>Llamar</span>
+            </VTooltip>
+          </VCol>
+          <VCol cols="6" sm="auto" class="d-flex justify-center">
+            <VTooltip location="top">
+              <template #activator="{ props }">
+                <VBtn id="cmm-face-to-face-btn" icon variant="outlined" color="deep-orange" v-bind="props" @click="openContact('presencial')">
+                  <VIcon>mdi-account-group</VIcon>
+                </VBtn>
+              </template>
+              <span>Presencial</span>
+            </VTooltip>
+          </VCol>
+        </VRow>
+      </VCol>
+    </VRow>
     <div>
       <ChurchMemberTrackingLogTable
         id="cmm-tracking-log-table"

@@ -39,19 +39,22 @@
             :disabled="saving || loading"
           />
 
-          <VSelect
-            id="wex-dialog-grip"
-            v-model="item.grip"
-            clearable
-            class="mb-2"
-            label="Agarre"
-            density="compact"
-            item-title="title"
-            item-value="value"
-            variant="outlined"
-            :items="GRIP_OPTIONS"
-            :disabled="saving || loading"
-          />
+          <div class="mb-2">
+            <div class="text-caption text-medium-emphasis">Agarre</div>
+            <div class="d-flex flex-wrap">
+              <VCheckbox
+                v-for="option in GRIP_OPTIONS"
+                :id="`wex-dialog-grip-${option.value}`"
+                :key="option.value"
+                hide-details
+                density="compact"
+                :label="option.title"
+                :disabled="saving || loading"
+                :model-value="grips.includes(option.value)"
+                @update:model-value="(checked: boolean) => toggleGrip(option.value, checked)"
+              />
+            </div>
+          </div>
 
           <VFileInput
             id="wex-dialog-files"
@@ -171,6 +174,8 @@ const saving = ref(false)
 const pendingFiles = ref<File[]>([])
 const photoItems = ref<PhotoItem[]>([])
 const item = ref<ExerciseItem>({ name: '', muscles: [] })
+// One exercise is created per marked grip; none marked creates a single one without grip.
+const grips = ref<string[]>([])
 
 const isEditMode = computed(() => !!item.value.id)
 const formTitle = computed(() => (isEditMode.value ? 'Editar Ejercicio' : 'Nuevo Ejercicio'))
@@ -192,8 +197,15 @@ onMounted(() => {
     const paths = source.photos ?? []
     const urls = source.photos_urls ?? []
     photoItems.value = paths.map((path, index) => ({ value: path, url: urls[index] ?? path }))
+    grips.value = source.grip ? [source.grip] : []
   }
 })
+
+// Keeps the canonical prono / neutral / supino order regardless of click order.
+function toggleGrip(value: string, checked: boolean) {
+  grips.value = GRIP_OPTIONS.map(option => option.value)
+    .filter(grip => (grip === value ? checked : grips.value.includes(grip)))
+}
 
 watch(pendingFiles, files => {
   if (!files || files.length === 0) return
@@ -238,6 +250,8 @@ async function save() {
   saving.value = true
   emit('save', {
     ...item.value,
+    grip: grips.value[0] ?? null,
+    grips: [...grips.value],
     photos: photoItems.value.map(photo => photo.value),
   })
 }

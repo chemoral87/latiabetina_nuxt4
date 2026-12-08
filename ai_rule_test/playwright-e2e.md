@@ -82,7 +82,7 @@ Run the focused spec first, one file at a time (see the `e2e-steps` skill):
 $env:E2E_ENV='DEV'; $env:E2E_CREDS='cred1'; npx playwright test tests/e2e/<feature>.spec.ts
 ```
 
-`reporters/steps.ts` is the configured reporter: it shows the running task, repaints that line with `✓`/`✘`/`-` (skipped, blue) and the task duration, prints the failure message and source line, and ends with the totals. Add `--headed` to watch the flow walk the same tasks in a single window.
+`reporters/steps.ts` is the configured reporter: one line per step, `[project] › file:line:col › step title (duration)`. While a step runs its line is the dim `…`; on finish the reporter repaints it with `✓` green / `✘` red / `-` blue (skipped) and the duration in yellow. Failures also print the message and source line, and the run ends with the totals. Add `--headed` to watch the flow walk the same tasks in a single window.
 
 Then run all E2E tests:
 

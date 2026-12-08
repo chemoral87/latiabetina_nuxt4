@@ -309,16 +309,21 @@ async function deleteExercise(val: unknown) {
 }
 
 async function saveExercise(item: Record<string, unknown>) {
+  const payload: Record<string, unknown> = { ...item }
+  const grips = (payload.grips as string[] | undefined) ?? []
+  delete payload.grips
   try {
     saving.value = true
-    if (item.id) {
-      const res = await WorkoutExercise.update<Record<string, unknown>>(item.id as number, item)
+    if (payload.id) {
+      const res = await WorkoutExercise.update<Record<string, unknown>>(payload.id as number, payload)
       const updated = (res as Record<string, unknown>)?.data as Record<string, unknown> | undefined
       if (updated) updateRow(response, updated)
     } else {
-      const res = await WorkoutExercise.create<Record<string, unknown>>(item)
-      const created = (res as Record<string, unknown>)?.data as Record<string, unknown> | undefined
-      if (created) prependCreated(response, created)
+      for (const grip of grips.length ? grips : [null]) {
+        const res = await WorkoutExercise.create<Record<string, unknown>>({ ...payload, grip })
+        const created = (res as Record<string, unknown>)?.data as Record<string, unknown> | undefined
+        if (created) prependCreated(response, created)
+      }
     }
     exerciseDialog.value = false
     exercise.value = null

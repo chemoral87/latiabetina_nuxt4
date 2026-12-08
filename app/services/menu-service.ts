@@ -193,11 +193,14 @@ export class MenuService {
         })
       }
 
-      // menu.push({
-      //   icon: 'mdi-music-note-eighth',
-      //   title: 'Cancionero',
-      //   to: '/song',
-      // })
+      if (this.hasPermission('song-index')) {
+        menu.push({
+          icon: 'mdi-music-note-eighth',
+          title: 'Cancionero',
+          to: '/song',
+        })
+      }
+
       // menu.push({
       //   icon: 'mdi-music-clef-treble',
       //   title: 'Partituras',

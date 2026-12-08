@@ -84,6 +84,7 @@
                   label="Ejercicio"
                   item-title="title"
                   variant="outlined"
+                  :return-object="false"
                   :items="exerciseOptions"
                   :disabled="saving || loading"
                 />

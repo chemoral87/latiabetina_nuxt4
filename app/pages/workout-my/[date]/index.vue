@@ -14,6 +14,7 @@
         <span class="wmy-col">Reps</span>
         <span class="wmy-col">Peso</span>
         <span class="wmy-col">Total</span>
+        <span class="wmy-col">Duración</span>
         <span class="wmy-actions"></span>
       </div>
       <div v-for="workout in workouts" :key="workout.id">
@@ -25,6 +26,7 @@
           <span class="wmy-col">{{ entry.reps ?? '-' }}</span>
           <span class="wmy-col">{{ entry.weight ?? '-' }} {{ entry.weight_unit }}</span>
           <span class="wmy-col">{{ total(entry) }}</span>
+          <span class="wmy-col">{{ entry.duration_seconds ?? '-' }}</span>
           <span class="wmy-actions">
             <VBtn :id="`wmy-detail-edit-btn-${entry.id ?? index}`" icon class="mr-2" size="small" title="Editar" color="primary" @click="edit(workout)"><VIcon>mdi-pencil</VIcon></VBtn>
             <VBtn :id="`wmy-detail-delete-btn-${entry.id ?? index}`" icon class="mr-2" size="small" color="error" title="Eliminar" @click="remove(workout)"><VIcon>mdi-delete</VIcon></VBtn>

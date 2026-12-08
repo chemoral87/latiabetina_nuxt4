@@ -34,9 +34,9 @@
     <VDivider class="my-2" />
 
     <div>
-      <VRow v-if="medals.length > 0" id="cmm-medals-row" density="compact">
-        <VCol cols="12" class="d-flex flex-wrap align-center">
-          <VIcon size="small" color="primary">mdi-medal-outline</VIcon>
+      <VRow id="cmm-medals-row" density="compact" class="align-center">
+        <VCol cols="auto" class="d-flex flex-wrap align-center">
+          <VIcon v-if="medals.length > 0" size="small" color="primary">mdi-medal-outline</VIcon>
           <template v-for="medal in medals" :key="medal.id">
             <VTooltip location="top">
               <template #activator="{ props: tp }">
@@ -66,30 +66,26 @@
               </VCard>
             </VMenu>
           </template>
-          <VBtn id="cmm-medal-add-btn" icon size="x-small" variant="text" color="primary" title="Agregar medalla" aria-label="Agregar medalla" @click="emit('medalAdd')">
+          <VBtn v-if="medals.length > 0" id="cmm-medal-add-btn" icon size="x-small" variant="text" color="primary" title="Agregar medalla" aria-label="Agregar medalla" @click="emit('medalAdd')">
             <VIcon size="x-small">mdi-plus</VIcon>
+          </VBtn>
+          <VBtn v-else id="cmm-medal-add-btn" size="x-small" variant="text" color="primary" prepend-icon="mdi-medal-outline" @click="emit('medalAdd')"> Agregar medalla </VBtn>
+        </VCol>
+        <VCol cols="auto" class="ml-auto">
+          <VBtn
+            id="cmm-info-toggle-btn"
+            size="x-small"
+            variant="text"
+            color="primary"
+            :aria-expanded="showInfo"
+            aria-controls="cmm-info-row"
+            :prepend-icon="showInfo ? 'mdi-chevron-up' : 'mdi-chevron-down'"
+            @click="showInfo = !showInfo"
+          >
+            {{ showInfo ? 'Ocultar datos' : 'Ver datos' }}
           </VBtn>
         </VCol>
       </VRow>
-      <VRow v-else id="cmm-medals-empty-row" density="compact">
-        <VCol cols="12" class="d-flex align-center">
-          <VBtn id="cmm-medal-add-btn" size="x-small" variant="text" color="primary" prepend-icon="mdi-medal-outline" @click="emit('medalAdd')"> Agregar medalla </VBtn>
-        </VCol>
-      </VRow>
-      <div class="d-flex justify-end">
-        <VBtn
-          id="cmm-info-toggle-btn"
-          size="x-small"
-          variant="text"
-          color="primary"
-          :aria-expanded="showInfo"
-          aria-controls="cmm-info-row"
-          :prepend-icon="showInfo ? 'mdi-chevron-up' : 'mdi-chevron-down'"
-          @click="showInfo = !showInfo"
-        >
-          {{ showInfo ? 'Ocultar datos' : 'Ver datos' }}
-        </VBtn>
-      </div>
 
       <VExpandTransition>
         <VRow v-show="showInfo" id="cmm-info-row" density="compact">
@@ -146,7 +142,7 @@
           </VCol>
         </VRow>
       </VExpandTransition>
-      <VRow id="cmm-edit-row" density="compact">
+      <VRow v-if="showInfo" id="cmm-edit-row" density="compact">
         <VCol cols="12" class="d-flex justify-end">
           <VBtn id="cmm-edit-btn" color="primary" variant="elevated" prepend-icon="mdi-pencil" @click="emit('edit')"> Editar Datos </VBtn>
         </VCol>
