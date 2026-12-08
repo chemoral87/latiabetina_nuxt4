@@ -52,18 +52,21 @@ function dayExercises(iso: string) {
     for (const entry of workout.entries ?? []) {
       const name = entry.exercise?.name ?? 'Ejercicio eliminado'
       const grip = entry.exercise?.grip ?? null
+      const weight = entry.weight ? Number(entry.weight) : 0
+      const reps = entry.reps ? Number(entry.reps) : 0
+      const unit = entry.weight_unit === 'lb' ? 'lb' : 'kg'
+      // Every entry gets a chip; an entry with no numbers shows 0.
+      let amount = 0
+      let measure = ''
+      if (weight && reps) { amount = weight * reps; measure = unit }
+      else if (entry.duration_seconds) { amount = Number(entry.duration_seconds); measure = 's' }
+      else if (reps) { amount = reps; measure = 'reps' }
+      else if (weight) { amount = weight; measure = unit }
       const key = `${name}|${grip ?? ''}`
-      if (entry.weight && entry.reps) {
-        const unit = entry.weight_unit === 'lb' ? 'lb' : 'kg'
-        const current = totals.get(key) ?? { name, unit, total: 0, grip }
-        current.unit = unit
-        current.total += Number(entry.weight) * Number(entry.reps)
-        totals.set(key, current)
-      } else if (entry.duration_seconds) {
-        const current = totals.get(key) ?? { name, unit: 's', total: 0, grip }
-        current.total += Number(entry.duration_seconds)
-        totals.set(key, current)
-      }
+      const current = totals.get(key) ?? { name, unit: measure, total: 0, grip }
+      current.unit = measure
+      current.total += amount
+      totals.set(key, current)
     }
   }
   return [...totals.values()].map(item => ({ ...item, total: Math.round(item.total * 100) / 100 }))
