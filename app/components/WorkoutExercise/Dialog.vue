@@ -164,9 +164,9 @@ const { errors, clearErrors } = useValidationErrors()
 const { vrules } = useVrules()
 
 const muscleOptions = [
-  'Pecho', 'Espalda', 'Hombros', 'Bíceps', 'Tríceps', 'Antebrazo',
-  'Abdomen', 'Oblicuos', 'Glúteos', 'Cuádriceps', 'Isquiotibiales',
-  'Pantorrillas', 'Trapecio', 'Cardio',
+  'Abdomen', 'Antebrazo', 'Bíceps', 'Cardio', 'Cuádriceps',
+  'Espalda', 'Glúteos', 'Hombros', 'Isquiotibiales', 'Oblicuos',
+  'Pantorrillas', 'Pecho', 'Trapecio', 'Tríceps',
 ]
 
 const formRef = ref()

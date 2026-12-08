@@ -1,9 +1,7 @@
 <template>
   <VContainer :fluid="true">
     <VSheet rounded class="pa-4" color="white">
-      <div class="d-flex align-center mb-4">
-        <VBtn id="wmy-detail-back-btn" icon variant="text" @click="navigateTo('/workout-my')"><VIcon>mdi-arrow-left</VIcon></VBtn>
-        <h1 class="text-h5 flex-grow-1 text-capitalize">{{ dateLabel }}</h1>
+      <div class="d-flex justify-end mb-4">
         <VBtn id="wmy-detail-add-exercise-btn" color="success" variant="elevated" @click="addExercise">
           <VIcon start>mdi-plus</VIcon>
           Agregar ejercicio
@@ -44,7 +42,18 @@
   </VContainer>
 </template>
 <script setup lang="ts">
+import { capitalizeFirst } from '~/utils/date'
 import { gripIcon, gripLabel } from '~/constants/workout'
+
+// Date and back live in the app bar; the runtime assignment below replaces the
+// static title with the day's date (same pattern as consolidation/[id]/details.vue).
+definePageMeta({
+  title: 'Entrenamiento',
+  icon: 'mdi-dumbbell',
+  permission: ['workout-my-index', 'workout-index'],
+  middleware: ['authenticated', 'permission'],
+  back: '/workout-my',
+})
 
 const route = useRoute()
 const date = route.params.date as string
@@ -52,8 +61,9 @@ const dateLabel = computed(() => {
   const day = new Date(`${date}T00:00:00`)
   const weekday = day.toLocaleDateString('es-MX', { weekday: 'long' })
   const rest = day.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/\./g, '')
-  return `${weekday} ${rest}`
+  return capitalizeFirst(`${weekday} ${rest}`)
 })
+route.meta.title = dateLabel.value
 const { Workout } = useRepository()
 const workouts = ref<any[]>([])
 const dialogOpen = ref(false)

@@ -18,7 +18,7 @@
     props.exercise.name
       .split(/\s+/)
       .filter(Boolean)
-      .map(word => word.slice(0, 2))
+      .map(word => word.slice(0, 4))
       .join(' ')
   )
 </script>
