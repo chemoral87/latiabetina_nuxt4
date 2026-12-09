@@ -1,24 +1,24 @@
 <template>
   <VSheet rounded class="pa-1" color="white" elevation="3">
     <VRow id="cmm-logs-controls-row" density="compact" class="w-100 align-center">
-      <VCol order="1" cols="auto" class="text-subtitle-1 font-weight-medium d-flex align-center">
+      <VCol cols="auto" class="text-subtitle-1 font-weight-medium d-flex align-center">
         <VIcon start size="small" color="primary">mdi-history</VIcon>
         Interacciones
       </VCol>
-      <VCol order="2" cols="auto" order-sm="4" class="ml-auto ml-sm-0">
+      <VCol cols="auto" class="ml-auto">
         <VBtn id="cmm-refresh-logs-btn" color="primary" variant="outlined" :loading="loadingLogs" @click="emit('refresh')">
           <VIcon start>mdi-reload</VIcon>
           Refrescar
         </VBtn>
       </VCol>
-      <VCol cols="12" order="3" class="py-0">
-        <VDivider class="my-2" />
+      <VCol cols="12" class="py-0">
+        <VDivider class="my-0" />
       </VCol>
-      <VCol sm="4" cols="7" order="4" order-sm="5">
+      <VCol style="flex: 1 1 0; min-width: 0">
         <VTextarea
           id="cmm-message-input"
           v-model="message"
-          rows="2"
+          rows="3"
           auto-grow
           clearable
           hide-details
@@ -29,9 +29,9 @@
         />
       </VCol>
 
-      <VCol cols="5" order="5" sm="auto" order-sm="6">
+      <VCol class="cmm-btns-col mr-3" style="max-width: 100px; flex: 0 0 240px">
         <VRow density="compact" class="justify-center">
-          <VCol v-if="phoneDigits" cols="6" sm="auto" class="d-flex justify-center">
+          <VCol v-if="phoneDigits" sm="6" cols="6" class="d-flex justify-center">
             <VTooltip location="top">
               <template #activator="{ props }">
                 <VBtn id="cmm-whatsapp-btn" icon color="green" variant="outlined" v-bind="props" @click="openContact('whatsapp')">
@@ -41,7 +41,7 @@
               <span>WhatsApp</span>
             </VTooltip>
           </VCol>
-          <VCol v-if="phoneDigits" cols="6" sm="auto" class="d-flex justify-center">
+          <VCol v-if="phoneDigits" sm="6" cols="6" class="d-flex justify-center">
             <VTooltip location="top">
               <template #activator="{ props }">
                 <VBtn id="cmm-sms-btn" icon color="teal" variant="outlined" v-bind="props" @click="openContact('sms')">
@@ -51,7 +51,7 @@
               <span>Mensaje</span>
             </VTooltip>
           </VCol>
-          <VCol v-if="phoneDigits" cols="6" sm="auto" class="d-flex justify-center">
+          <VCol v-if="phoneDigits" sm="6" cols="6" class="d-flex justify-center">
             <VTooltip location="top">
               <template #activator="{ props }">
                 <VBtn id="cmm-call-btn" icon color="primary" variant="outlined" v-bind="props" @click="openContact('llamada')">
@@ -61,7 +61,7 @@
               <span>Llamar</span>
             </VTooltip>
           </VCol>
-          <VCol cols="6" sm="auto" class="d-flex justify-center">
+          <VCol sm="6" cols="6" class="d-flex justify-center">
             <VTooltip location="top">
               <template #activator="{ props }">
                 <VBtn id="cmm-face-to-face-btn" icon variant="outlined" color="deep-orange" v-bind="props" @click="openContact('presencial')">
@@ -73,21 +73,31 @@
           </VCol>
         </VRow>
       </VCol>
+      <VCol cols="12" class="mt-1">
+        <ChurchMemberTrackingLogTable
+          id="cmm-tracking-log-table"
+          class="mt-1"
+          :loading="loadingLogs"
+          :response="logsResponse"
+          @edit="(log: unknown) => emit('editLog', log)"
+          @delete="(log: unknown) => emit('deleteLog', log)"
+          @sorting="(opts: Record<string, unknown>) => emit('sorting', opts)"
+        />
+      </VCol>
     </VRow>
-    <div>
-      <ChurchMemberTrackingLogTable
-        id="cmm-tracking-log-table"
-        :loading="loadingLogs"
-        :response="logsResponse"
-        @edit="(log: unknown) => emit('editLog', log)"
-        @delete="(log: unknown) => emit('deleteLog', log)"
-        @sorting="(opts: Record<string, unknown>) => emit('sorting', opts)"
-      />
-    </div>
   </VSheet>
 </template>
 
+<style scoped>
+  @media (min-width: 600px) {
+    .cmm-btns-col {
+      max-width: 320px;
+    }
+  }
+</style>
+
 <script setup lang="ts">
+  import { useBreakpoint } from 'vuetify'
   const props = defineProps<{
     member: Record<string, unknown>
     logsResponse: { data: unknown[]; total: number }

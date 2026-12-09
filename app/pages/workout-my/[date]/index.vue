@@ -27,6 +27,7 @@
           <span class="wmy-col">{{ entry.duration_seconds ?? '-' }}</span>
           <span class="wmy-actions">
             <VBtn :id="`wmy-detail-edit-btn-${entry.id ?? index}`" icon class="mr-2" size="small" title="Editar" color="primary" @click="edit(workout)"><VIcon>mdi-pencil</VIcon></VBtn>
+            <VBtn :id="`wmy-detail-duplicate-btn-${entry.id ?? index}`" icon class="mr-2" size="small" color="primary" title="Duplicar" @click="duplicate(entry)"><VIcon>mdi-content-duplicate</VIcon></VBtn>
             <VBtn :id="`wmy-detail-delete-btn-${entry.id ?? index}`" icon class="mr-2" size="small" color="error" title="Eliminar" @click="remove(workout)"><VIcon>mdi-delete</VIcon></VBtn>
           </span>
         </div>
@@ -91,6 +92,19 @@ async function saveWorkout(item: Record<string, unknown>) {
 
 function closeDialog() { dialogOpen.value = false; workout.value = null }
 function edit(item: any) { workout.value = item; dialogOpen.value = true }
+function duplicate(entry: any) {
+  workout.value = {
+    date,
+    entries: [{
+      workout_exercise_id: entry.workout_exercise_id ?? entry.exercise?.id,
+      weight: entry.weight,
+      weight_unit: entry.weight_unit ?? 'kg',
+      reps: entry.reps,
+      duration_seconds: entry.duration_seconds,
+    }],
+  }
+  dialogOpen.value = true
+}
 function remove(workout: unknown) { navigateTo(`/workout-my?delete=${(workout as { id: number }).id}`) }
 function total(entry: any) {
   if (!entry?.weight || !entry?.reps) return '-'
@@ -100,5 +114,5 @@ function total(entry: any) {
 
 <style scoped>
 .wmy-col { flex: 0 0 110px; width: 110px; }
-.wmy-actions { display: flex; flex: 0 0 96px; justify-content: flex-end; align-items: center; width: 96px; }
+.wmy-actions { display: flex; flex: 0 0 128px; justify-content: flex-end; align-items: center; width: 128px; }
 </style>

@@ -82,6 +82,7 @@
                   item-value="id"
                   density="compact"
                   label="Ejercicio"
+                  autocomplete="off"
                   item-title="title"
                   variant="outlined"
                   :return-object="false"
