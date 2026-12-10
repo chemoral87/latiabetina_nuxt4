@@ -15,22 +15,20 @@
         <span class="wmy-col">Duración</span>
         <span class="wmy-actions"></span>
       </div>
-      <div v-for="workout in workouts" :key="workout.id">
-        <div v-for="(entry, index) in workout.entries ?? []" :key="entry.id ?? index" class="d-flex align-center py-2 border-b">
-          <span class="flex-grow-1">
-            <VIcon v-if="gripIcon(entry.exercise?.grip)" size="16" class="mr-2" color="primary" :title="gripLabel(entry.exercise?.grip)">{{ gripIcon(entry.exercise?.grip) }}</VIcon>
-            {{ entry.exercise?.name ?? 'Ejercicio eliminado' }}
-          </span>
-          <span class="wmy-col">{{ entry.reps ?? '-' }}</span>
-          <span class="wmy-col">{{ entry.weight ?? '-' }} {{ entry.weight_unit }}</span>
-          <span class="wmy-col">{{ total(entry) }}</span>
-          <span class="wmy-col">{{ entry.duration_seconds ?? '-' }}</span>
-          <span class="wmy-actions">
-            <VBtn :id="`wmy-detail-edit-btn-${entry.id ?? index}`" icon class="mr-2" size="small" title="Editar" color="primary" @click="edit(workout)"><VIcon>mdi-pencil</VIcon></VBtn>
-            <VBtn :id="`wmy-detail-duplicate-btn-${entry.id ?? index}`" icon class="mr-2" size="small" color="primary" title="Duplicar" @click="duplicate(entry)"><VIcon>mdi-content-duplicate</VIcon></VBtn>
-            <VBtn :id="`wmy-detail-delete-btn-${entry.id ?? index}`" icon class="mr-2" size="small" color="error" title="Eliminar" @click="remove(workout)"><VIcon>mdi-delete</VIcon></VBtn>
-          </span>
-        </div>
+      <div v-for="(row, index) in rows" :key="row.entry.id ?? index" class="d-flex align-center py-2 border-b">
+        <span class="flex-grow-1">
+          <VIcon v-if="gripIcon(row.entry.exercise?.grip)" size="16" class="mr-2" color="primary" :title="gripLabel(row.entry.exercise?.grip)">{{ gripIcon(row.entry.exercise?.grip) }}</VIcon>
+          {{ row.entry.exercise?.name ?? 'Ejercicio eliminado' }}
+        </span>
+        <span class="wmy-col">{{ row.entry.reps ?? '-' }}</span>
+        <span class="wmy-col">{{ row.entry.weight ?? '-' }} {{ row.entry.weight_unit }}</span>
+        <span class="wmy-col">{{ total(row.entry) }}</span>
+        <span class="wmy-col">{{ row.entry.duration_seconds ?? '-' }}</span>
+        <span class="wmy-actions">
+          <VBtn v-if="row.canDuplicate" :id="`wmy-detail-duplicate-btn-${row.entry.id ?? index}`" icon class="mr-2" size="small" color="warning" title="Duplicar" @click="duplicate(row.entry)"><VIcon>mdi-content-duplicate</VIcon></VBtn>
+          <VBtn :id="`wmy-detail-edit-btn-${row.entry.id ?? index}`" icon class="mr-2" size="small" title="Editar" color="primary" @click="edit(row.workout)"><VIcon>mdi-pencil</VIcon></VBtn>
+          <VBtn :id="`wmy-detail-delete-btn-${row.entry.id ?? index}`" icon class="mr-2" size="small" color="error" title="Eliminar" @click="remove(row.workout)"><VIcon>mdi-delete</VIcon></VBtn>
+        </span>
       </div>
     </VSheet>
     <WorkoutMyDialog
@@ -110,6 +108,22 @@ function total(entry: any) {
   if (!entry?.weight || !entry?.reps) return '-'
   return `${Number(entry.weight) * Number(entry.reps)} ${entry.weight_unit === 'lb' ? 'lb' : 'kg'}`
 }
+
+function exerciseName(entry: any): string {
+  return entry?.exercise?.name ?? 'Ejercicio eliminado'
+}
+
+// Flat, alphabetical rows. Only the last row of each exercise shows Duplicar.
+const rows = computed(() => {
+  const list = workouts.value
+    .flatMap(w => (w.entries ?? []).map((entry: any) => ({ workout: w, entry })))
+    .sort((a, b) => exerciseName(a.entry).localeCompare(exerciseName(b.entry), 'es'))
+
+  const lastIndex = new Map<string, number>()
+  list.forEach((row, i) => lastIndex.set(exerciseName(row.entry), i))
+
+  return list.map((row, i) => ({ ...row, canDuplicate: lastIndex.get(exerciseName(row.entry)) === i }))
+})
 </script>
 
 <style scoped>
