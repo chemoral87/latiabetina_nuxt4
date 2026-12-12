@@ -254,3 +254,12 @@ body {
     background-color: transparent;
   }
 }
+
+/* Dialog inset. Overrides Vuetify's `.v-dialog > .v-overlay__content`
+   (24px margin, width calc(100% - 48px)). Unlayered, so it wins over the
+   @layer vuetify-components rule. Fullscreen dialogs keep their zero margin. */
+.v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content {
+  width: calc(100% - 32px);
+  max-width: calc(100% - 32px);
+  margin: 16px;
+}

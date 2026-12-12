@@ -1,5 +1,5 @@
 <template>
-  <VDialog id="wmy-dialog-dlg-1" persistent :model-value="true">
+  <VDialog id="wmy-dialog-dlg-1" persistent max-width="760px" :model-value="true">
     <VCard>
       <VCardTitle class="text-subtitle-1 font-weight-medium pb-2 d-flex align-center">
         <VIcon start size="small" color="primary">{{ isEditMode ? 'mdi-pencil' : 'mdi-plus' }}</VIcon>
