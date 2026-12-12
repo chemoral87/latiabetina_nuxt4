@@ -1,5 +1,5 @@
 <template>
-  <VDialog id="wmy-dialog-dlg-1" persistent max-width="760px" :model-value="true">
+  <VDialog id="wmy-dialog-dlg-1" persistent :model-value="true">
     <VCard>
       <VCardTitle class="text-subtitle-1 font-weight-medium pb-2 d-flex align-center">
         <VIcon start size="small" color="primary">{{ isEditMode ? 'mdi-pencil' : 'mdi-plus' }}</VIcon>
@@ -8,7 +8,7 @@
         <DialogCloseButton id="wmy-dialog-close-btn" :disabled="saving || loading" @close="close" />
       </VCardTitle>
 
-      <VCardText class="py-1">
+      <VCardText class="py-1 px-1">
         <VForm ref="formRef" @submit.prevent="save">
           <VRow density="compact">
             <VCol sm="6" cols="12">
@@ -54,9 +54,9 @@
             :disabled="saving || loading"
           />
 
-          <div class="text-subtitle-2 my-2">Ejercicios</div>
+          <div class="text-subtitle-2 my-2 mx-1">Ejercicios</div>
 
-          <VCard v-for="(row, index) in rows" :key="index" class="pa-3 mb-2" variant="outlined">
+          <VCard v-for="(row, index) in rows" :key="index" class="pa-1 mb-2" variant="outlined">
             <div class="d-flex align-center mb-1">
               <span class="text-caption text-medium-emphasis">Ejercicio {{ index + 1 }}</span>
               <VSpacer />
@@ -144,16 +144,7 @@
             </VRow>
           </VCard>
 
-          <VBtn
-            id="wmy-dialog-add-entry-btn"
-            block
-            class="mb-1"
-            size="small"
-            color="primary"
-            variant="outlined"
-            :disabled="saving || loading"
-            @click="addRow"
-          >
+          <VBtn id="wmy-dialog-add-entry-btn" block class="mb-1" size="small" color="primary" variant="outlined" :disabled="saving || loading" @click="addRow">
             <VIcon start>mdi-plus</VIcon>
             Agregar ejercicio
           </VBtn>
@@ -162,7 +153,7 @@
         </VForm>
       </VCardText>
 
-      <div class="d-flex justify-end px-4 pb-4">
+      <div class="d-flex justify-end px-2 pb-4">
         <VBtn id="wmy-dialog-cancel-btn" class="mr-4" color="primary" variant="outlined" :disabled="saving || loading" @click="close">
           <VIcon start>mdi-close</VIcon>
           Cancelar
