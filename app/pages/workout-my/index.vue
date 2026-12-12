@@ -2,7 +2,8 @@
   <VContainer :fluid="true">
     <VSheet border rounded="lg" color="white" class="pa-4 pa-md-6">
       <WorkoutMyHeader :title="monthTitle" @change="changeMonth" />
-      <WorkoutMyCalendar :today="todayDate" :week-days="weekDays" :weeks="calendarWeeks" @select="openDate" />
+      <WorkoutMyCalendar :today="todayDate" :week-days="weekDays" :weeks="calendarWeeks" :selected="selectedDate" @select="openDate" />
+      <WorkoutMyDayExercises v-if="mobile" class="mt-4" :date="selectedDate" :exercises="selectedExercises" @open="openDetail" />
       <div v-if="!canManage" class="text-medium-emphasis text-center mt-4">Selecciona una fecha para ver detalles.</div>
     </VSheet>
   </VContainer>
@@ -20,8 +21,10 @@ const { Workout } = useRepository()
 const auth = useAuthStore()
 const canManage = computed(() => auth.hasPermission('workout-my-manage', 'workout-manage'))
 const response = ref<{ data: Workout[]; total: number }>({ data: [], total: 0 })
+const { mobile } = useDisplay()
 const month = ref(new Date())
 const todayDate = localDateTimeString().slice(0, 10)
+const selectedDate = ref(todayDate)
 const weekDays = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
 const monthTitle = computed(() => month.value.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }))
 const monthDays = computed(() => {
@@ -38,12 +41,17 @@ const monthDays = computed(() => {
   })
 })
 const calendarWeeks = computed(() => Array.from({ length: monthDays.value.length / 7 }, (_, index) => monthDays.value.slice(index * 7, index * 7 + 7)))
+const selectedExercises = computed(() => dayExercises(selectedDate.value))
 
 const params = buildApiParams({ page: 1, itemsPerPage: 100, sortBy: [{ key: 'date', order: 'desc' }] })
 response.value = await Workout.index(params).catch(() => ({ data: [], total: 0 })) as { data: Workout[]; total: number }
 
 function changeMonth(offset: number) { month.value = new Date(month.value.getFullYear(), month.value.getMonth() + offset, 1) }
-function openDate(date: string) { navigateTo(`/workout-my/${date}`) }
+function openDate(date: string) {
+  if (mobile.value) selectedDate.value = date
+  else navigateTo(`/workout-my/${date}`)
+}
+function openDetail(date: string) { navigateTo(`/workout-my/${date}`) }
 
 function dayExercises(iso: string) {
   const totals = new Map<string, { name: string; total: number; unit: string; grip: string | null }>()

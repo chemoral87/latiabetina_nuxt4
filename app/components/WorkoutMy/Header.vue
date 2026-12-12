@@ -8,9 +8,11 @@
       </div>
     </div>
     <VSpacer />
-    <VBtn id="wmy-calendar-prev-btn" icon color="primary" variant="tonal" aria-label="Mes anterior" @click="$emit('change', -1)"><VIcon>mdi-chevron-left</VIcon></VBtn>
-    <div class="calendar-month-title text-subtitle-1 font-weight-bold text-capitalize">{{ title }}</div>
-    <VBtn id="wmy-calendar-next-btn" icon color="primary" variant="tonal" aria-label="Mes siguiente" @click="$emit('change', 1)"><VIcon>mdi-chevron-right</VIcon></VBtn>
+    <div class="calendar-nav d-flex align-center ga-1">
+      <VBtn id="wmy-calendar-prev-btn" icon color="primary" variant="tonal" aria-label="Mes anterior" @click="$emit('change', -1)"><VIcon>mdi-chevron-left</VIcon></VBtn>
+      <div class="calendar-month-title text-subtitle-1 font-weight-bold text-capitalize">{{ title }}</div>
+      <VBtn id="wmy-calendar-next-btn" icon color="primary" variant="tonal" aria-label="Mes siguiente" @click="$emit('change', 1)"><VIcon>mdi-chevron-right</VIcon></VBtn>
+    </div>
   </div>
 </template>
 
@@ -21,4 +23,9 @@ defineEmits<{ change: [offset: number] }>()
 
 <style scoped>
 .calendar-month-title { min-width: 150px; text-align: center; }
+
+@media (max-width: 959.98px) {
+  .calendar-nav { width: 100%; justify-content: center; }
+  .calendar-month-title { min-width: 0; }
+}
 </style>

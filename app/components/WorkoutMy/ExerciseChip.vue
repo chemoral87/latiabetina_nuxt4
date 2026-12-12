@@ -51,4 +51,9 @@
     color: rgb(var(--v-theme-primary));
     text-align: right;
   }
+
+  @media (max-width: 959.98px) {
+    .calendar-exercise { font-size: .7rem; }
+    .calendar-exercise strong { display: none; }
+  }
 </style>
