@@ -131,6 +131,14 @@ body {
     min-width: 2000px;
   }
 
+  /* Fixed max-height for scrollable table containers (dashboard tiles).
+     The wrapper scrolls vertically; the table's own `.v-table__wrapper`
+     still scrolls horizontally through the `xwidth*` classes above. */
+  .xmaxheight280 {
+    max-height: 280px;
+    overflow: auto;
+  }
+
   /* Reduced horizontal cell padding for all data tables — port of the rule from
      latiabetina_aui/assets/global.css. Td with `pa-1` (e.g. a tight edit-action
      column) is excluded to keep its snugger padding. Vuetify 2 matched `.v-data-table

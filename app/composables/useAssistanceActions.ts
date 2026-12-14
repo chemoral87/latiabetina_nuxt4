@@ -1,6 +1,6 @@
 import type { LocationQueryRaw } from 'vue-router'
 import { useRepository } from '~/composables/useRepository'
-import { useNotifyStore } from '~/composables/useNotify'
+import { useNotifyStore } from '~/stores/useNotify'
 import { formatShortDate } from '~/utils/date'
 
 export function useAssistanceActions(opts: {

@@ -6,7 +6,7 @@ When a permission grants the authenticated user access to exactly one org, the U
 
 ### Shared Helpers
 
-All single-org logic goes through the auth store helpers in `app/composables/useAuth.ts`:
+All single-org logic goes through the auth store helpers in `app/stores/useAuth.ts`:
 
 ```ts
 const auth = useAuthStore()

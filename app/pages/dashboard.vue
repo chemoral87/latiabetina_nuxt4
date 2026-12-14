@@ -12,6 +12,13 @@
           </VCol>
         </ClientOnly>
       </VRow>
+      <VRow density="compact">
+        <ClientOnly>
+          <VCol v-if="canViewMyTracking" lg="4" md="6" cols="12">
+            <DashboardTrackingMy />
+          </VCol>
+        </ClientOnly>
+      </VRow>
     </VCard>
   </VContainer>
 </template>
@@ -26,4 +33,5 @@ definePageMeta({
 const auth = useAuthStore()
 const canViewAuditorium = computed(() => auth.hasPermission("auditorium-index"))
 const canViewAssistanceDashboard = computed(() => auth.hasPermission("assitance-dashboard"))
+const canViewMyTracking = computed(() => auth.hasPermission("church-member-my-index"))
 </script>

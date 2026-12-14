@@ -46,7 +46,7 @@
 
 <script setup lang="ts">
 import { storeToRefs } from "pinia"
-import { usePitcherStore } from "~/composables/usePitcherStore"
+import { usePitcherStore } from "~/stores/usePitcherStore"
 import {
   A4_FREQ,
   A4_MIDI,

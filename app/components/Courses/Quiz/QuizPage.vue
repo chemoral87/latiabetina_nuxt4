@@ -94,7 +94,7 @@
 
 <script setup lang="ts">
 import { storeToRefs } from "pinia"
-import { useQuizStore, type QuizQuestion as QuizQuestionData } from "~/composables/useQuiz"
+import { useQuizStore, type QuizQuestion as QuizQuestionData } from "~/stores/useQuiz"
 import QuizHeaderTitle from "~/components/Courses/Quiz/QuizHeaderTitle.vue"
 import QuizLanguageToggle from "~/components/Courses/Quiz/QuizLanguageToggle.vue"
 import QuizConfig from "~/components/Courses/Quiz/QuizConfig.vue"

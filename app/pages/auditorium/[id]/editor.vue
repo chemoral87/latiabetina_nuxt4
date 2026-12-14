@@ -57,7 +57,7 @@
 
 <script setup lang="ts">
 import { STAGE_CATEGORIES } from "~/constants/auditorium"
-import { useNotifyStore } from "~/composables/useNotify"
+import { useNotifyStore } from "~/stores/useNotify"
 import { withNotify } from "~/repositories/factory/withNotify"
 import type { Section, Subsection, Seat } from "~/utils/auditorium"
 

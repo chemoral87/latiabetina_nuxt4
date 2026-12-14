@@ -198,7 +198,7 @@
 import { classifications } from "./classifications";
 import { useValidationErrors } from "~/composables/useValidationErrors";
 import { useVrules } from "~/composables/useVrules";
-import { useAuthStore } from "~/composables/useAuth";
+import { useAuthStore } from "~/stores/useAuth";
 
 interface ChurchEventItem {
   id?: number | null;

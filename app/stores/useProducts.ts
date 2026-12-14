@@ -12,7 +12,7 @@ export interface PosProduct {
   [key: string]: unknown
 }
 
-export const useProductsStore = defineStore("products", () => {
+export const useProductsStore = defineStore('products', () => {
   const { Product } = useRepository()
   const products = ref<PosProduct[]>([])
   const loading = ref(false)
@@ -43,18 +43,18 @@ export const useProductsStore = defineStore("products", () => {
   }
 
   function addProduct(product: PosProduct) {
-    const idx = products.value.findIndex((p) => p.id === product.id)
+    const idx = products.value.findIndex(p => p.id === product.id)
     if (idx !== -1) products.value[idx] = product
     else products.value.unshift(product)
   }
 
   function updateProduct(product: PosProduct) {
-    const idx = products.value.findIndex((p) => p.id === product.id)
+    const idx = products.value.findIndex(p => p.id === product.id)
     if (idx !== -1) products.value[idx] = product
   }
 
   function removeProduct(id: number | string) {
-    const idx = products.value.findIndex((p) => p.id === Number(id))
+    const idx = products.value.findIndex(p => p.id === Number(id))
     if (idx !== -1) products.value.splice(idx, 1)
   }
 

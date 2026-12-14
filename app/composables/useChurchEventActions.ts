@@ -1,5 +1,5 @@
 import { useRepository } from '~/composables/useRepository'
-import { useNotifyStore } from '~/composables/useNotify'
+import { useNotifyStore } from '~/stores/useNotify'
 import { formatShortDate } from '~/utils/date'
 
 /**

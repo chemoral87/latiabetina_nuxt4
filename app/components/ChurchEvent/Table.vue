@@ -98,7 +98,7 @@
 </template>
 
 <script setup lang="ts">
-import { useAuthStore } from "~/composables/useAuth"
+import { useAuthStore } from "~/stores/useAuth"
 import { classificationColor } from "./classifications"
 import { formatShortDate } from "~/utils/date"
 

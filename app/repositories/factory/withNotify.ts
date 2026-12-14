@@ -1,4 +1,4 @@
-import { useNotifyStore } from '~/composables/useNotify'
+import { useNotifyStore } from '~/stores/useNotify'
 import { useValidationErrors } from '~/composables/useValidationErrors'
 
 const NETWORK_ERROR_MESSAGE = 'Error de conexión, verifique su conexión a Internet.'

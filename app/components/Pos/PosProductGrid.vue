@@ -54,7 +54,7 @@
 </template>
 
 <script setup lang="ts">
-import type { PosProduct } from "~/composables/useProducts"
+import type { PosProduct } from "~/stores/useProducts"
 
 interface CartItem {
   product: PosProduct

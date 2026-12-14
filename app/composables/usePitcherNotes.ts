@@ -1,5 +1,5 @@
 import { storeToRefs } from 'pinia'
-import { usePitcherStore } from '~/composables/usePitcherStore'
+import { usePitcherStore } from '~/stores/usePitcherStore'
 
 export const PITCH_NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
 export const LATIN_PITCH_NOTES = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si']

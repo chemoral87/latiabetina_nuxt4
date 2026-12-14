@@ -80,7 +80,7 @@
 </template>
 
 <script setup lang="ts">
-import { useAuthStore } from "~/composables/useAuth";
+import { useAuthStore } from "~/stores/useAuth";
 import { formatHourTime, formatShortDate } from "~/utils/date";
 import type { DataTableSortItem } from "vuetify";
 

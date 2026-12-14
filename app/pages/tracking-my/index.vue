@@ -85,11 +85,12 @@
   }
 
   // Restore filters from URL query so they survive page refresh.
+  const trackingFilter = useTrackingFilterStore()
   const filterInput = ref((route.query.filter as string) || '')
   const filterTerm = ref((route.query.filter as string) || '')
   const filterStatus = ref((route.query.status as string) || 'ACTIVO')
   const filterOrgId = ref<string | number | null>((route.query.org_id as string) || null)
-  const filterGender = ref<string | null>((route.query.gender as string) || null)
+  const filterGender = ref<string | null>((route.query.gender as string) || trackingFilter.gender || null)
   const loading = ref(false)
   const members = ref<Record<string, unknown>[]>([])
   const total = ref(0)
@@ -181,7 +182,10 @@
   watch(filterStatus, fetchData)
   watch(filterOrgId, fetchData)
   watch(filterTerm, fetchData)
-  watch(filterGender, fetchData)
+  watch(filterGender, (v) => {
+    trackingFilter.setGender(v)
+    fetchData()
+  })
 
   // Persist filters to URL inside fetchData so the query always reflects
   // the actual state used for the last request (debounced filter included).

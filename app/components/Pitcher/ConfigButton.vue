@@ -610,7 +610,7 @@ import type { SineWaveType } from "~/utils/pitcherSine";
 import {
   NOTATION_COLS_OPTIONS,
   usePitcherStore,
-} from "~/composables/usePitcherStore";
+} from "~/stores/usePitcherStore";
 
 const settingsDialog = ref(false);
 

@@ -196,14 +196,14 @@
 
 <script setup lang="ts">
   import { storeToRefs } from 'pinia'
-  import { NOTATION_COLS_OPTIONS, usePitcherStore } from '~/composables/usePitcherStore'
+  import { NOTATION_COLS_OPTIONS, usePitcherStore } from '~/stores/usePitcherStore'
   import { A4_FREQ, A4_MIDI, HISTORY_DT_MS, NOTE_LATIN_STRINGS, NOTE_SHORT_STRINGS } from '~/constants/pitcher'
   import type { PitcherAudioProcessor } from '~/services/pitcher/audioProcessor'
   import { deserializeScore, noteToMidi, scoreTimeline, transposeScore } from '~/utils/score'
   import { detectChordFrequencies } from '~/utils/micChordDetect'
   import { useScorePlayback } from '~/composables/useScorePlayback'
   import type { Score } from '~/types/score'
-  import { useAuthStore } from '~/composables/useAuth'
+  import { useAuthStore } from '~/stores/useAuth'
 
   definePageMeta({
     title: 'Tuner',

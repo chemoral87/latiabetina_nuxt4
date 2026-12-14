@@ -146,16 +146,20 @@
       .sort((a, b) => {
         const byName = exerciseName(a.entry).localeCompare(exerciseName(b.entry), 'es')
         if (byName) return byName
-        // Same exercise: oldest first, then by id as a stable fallback.
+        const byGrip = (gripLabel(a.entry.exercise?.grip) ?? '').localeCompare(gripLabel(b.entry.exercise?.grip) ?? '', 'es')
+        if (byGrip) return byGrip
+        // Same exercise and grip: oldest first, then by id as a stable fallback.
         const createdA = Date.parse(a.entry.created_at) || a.entry.id || 0
         const createdB = Date.parse(b.entry.created_at) || b.entry.id || 0
         return createdA - createdB
       })
 
+    // Same exercise name with a different grip is a different entry.
+    const groupKey = (entry: any) => `${exerciseName(entry)}|${entry?.exercise?.grip ?? ''}`
     const lastIndex = new Map<string, number>()
-    list.forEach((row, i) => lastIndex.set(exerciseName(row.entry), i))
+    list.forEach((row, i) => lastIndex.set(groupKey(row.entry), i))
 
-    return list.map((row, i) => ({ ...row, canDuplicate: lastIndex.get(exerciseName(row.entry)) === i }))
+    return list.map((row, i) => ({ ...row, canDuplicate: lastIndex.get(groupKey(row.entry)) === i }))
   })
 </script>
 

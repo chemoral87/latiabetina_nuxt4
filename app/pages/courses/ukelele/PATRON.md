@@ -230,7 +230,7 @@ app/components/Courses/Quiz/
 └── QuizHeaderTitle.vue     ← encabezado
 ```
 
-El estado vive en `~/composables/useQuiz` (store Pinia).
+El estado vive en `~/stores/useQuiz` (store Pinia).
 
 ---
 

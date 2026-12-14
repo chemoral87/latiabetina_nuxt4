@@ -10,6 +10,7 @@
       :mobile-breakpoint="0"
       :loading="props.loading"
       class="elevation-1 xwidth1000"
+      :hide-default-footer="props.hideFooter"
       @update:options="onUpdateOptions">
       <template #[`item.name`]="{ item }">
         <VIcon
@@ -100,7 +101,7 @@
       </template>
 
       <template #no-data>
-        <div class="text-center pa-4">
+        <div class="pa-4" :class="props.compact ? 'text-start' : 'text-center'">
           <VIcon color="grey-lighten-1">mdi-account-search</VIcon>
           <span class="text-body-1 text-grey ml-1"
             >No hay miembros para mostrar</span
@@ -132,6 +133,8 @@ const props = withDefaults(
     orgs?: { id: number | string; name: string }[];
     loading?: boolean;
     total?: number;
+    hideFooter?: boolean;
+    compact?: boolean;
   }>(),
   {
     id: "cmp-tracking-table",
@@ -139,6 +142,8 @@ const props = withDefaults(
     orgs: () => [],
     loading: false,
     total: 0,
+    hideFooter: false,
+    compact: false,
   },
 );
 
@@ -198,6 +203,14 @@ function groupConsolidators(item: unknown): Record<string, unknown>[] {
 }
 
 const headers = computed<Header[]>(() => {
+  if (props.compact) {
+    return [
+      { title: "", value: "actions", sortable: false, align: "center", width: "60px" },
+      { title: "Nombre", value: "name" },
+      { title: "Teléfono", value: "cellphone", sortable: false },
+      { title: "Último contacto", value: "last_contacted", sortable: true },
+    ];
+  }
   const cols: Header[] = [
     {
       title: "",

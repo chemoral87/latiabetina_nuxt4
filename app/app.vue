@@ -10,6 +10,9 @@
 // useGlobalProgress the same way client-side route navigations already are.
 if (import.meta.client) {
   useGlobalProgress().beginNavigation()
+  // Seed shared tracking filters before any page child mounts, so the dashboard
+  // widget reads the stored gender on its first fetch.
+  useTrackingFilterStore().loadFromStorage()
 }
 
 // ---- Accessibility: text scale ----

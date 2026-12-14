@@ -211,7 +211,7 @@
 <script setup lang="ts">
   import { useValidationErrors } from '~/composables/useValidationErrors'
   import { useVrules } from '~/composables/useVrules'
-  import { useAuthStore } from '~/composables/useAuth'
+  import { useAuthStore } from '~/stores/useAuth'
 
   interface ProductItem {
     id?: number | null

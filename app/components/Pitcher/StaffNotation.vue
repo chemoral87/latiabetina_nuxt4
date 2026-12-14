@@ -34,7 +34,7 @@
 
 <script setup lang="ts">
 import { storeToRefs } from "pinia";
-import { usePitcherStore } from "~/composables/usePitcherStore";
+import { usePitcherStore } from "~/stores/usePitcherStore";
 import {
   BASE_LINE_SPACING,
   CANVAS_BG_COLOR,

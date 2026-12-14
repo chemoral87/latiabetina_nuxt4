@@ -1,4 +1,4 @@
-import { useAuthStore } from '~/composables/useAuth'
+import { useAuthStore } from '~/stores/useAuth'
 
 export default defineNuxtRouteMiddleware(to => {
   const meta = to.meta as { permission?: string | string[] }

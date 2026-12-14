@@ -34,7 +34,7 @@
   import { MidiParseError } from '~/utils/midiParser'
   import { normalizeScore, noteToMidi, transposeScore } from '~/utils/score'
   import { COLORS } from '~/constants/pitcher'
-  import { usePitcherStore } from '~/composables/usePitcherStore'
+  import { usePitcherStore } from '~/stores/usePitcherStore'
 
   defineOptions({ inheritAttrs: false })
   const props = defineProps<{ score?: Score; playbackTime?: number | null; singleRow?: boolean; readonly?: boolean; seekable?: boolean; detectedMidis?: number[] }>()
