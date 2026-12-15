@@ -5,24 +5,25 @@
       type="button"
       :aria-pressed="selected"
       class="calendar-day-number"
-      :aria-label="`${day.date}${day.exercises.length ? `, ${day.exercises.length} ejercicio(s)` : ''}`"
       :class="{ 'calendar-day-today': day.date === today, 'calendar-day-workout': day.exercises.length, 'calendar-day-selected': selected }"
+      :aria-label="`${day.date}${day.exercises.length || day.ghosts.length ? `, ${day.exercises.length + day.ghosts.length} ejercicio(s)` : ''}`"
       @click="$emit('select', day.date)">{{ day.day }}</button>
-    <span v-if="day.exercises.length" aria-hidden="true" class="calendar-day-dot" />
+    <span v-if="day.exercises.length || day.ghosts.length" aria-hidden="true" class="calendar-day-dot" :class="{ 'calendar-day-dot-ghost': !day.exercises.length }" />
     <button
-      v-if="day.exercises.length"
+      v-if="day.exercises.length || day.ghosts.length"
       type="button"
       class="calendar-day-exercises"
       :aria-label="`Ver ${day.date}`"
       @click="$emit('select', day.date)">
       <WorkoutMyExerciseChip v-for="exercise in day.exercises" :key="`${exercise.name}|${exercise.grip ?? ''}`" :exercise="exercise" />
+      <WorkoutMyExerciseChip v-for="exercise in day.ghosts" :key="`ghost-${exercise.name}|${exercise.grip ?? ''}`" :exercise="exercise" />
     </button>
   </div>
 </template>
 
 <script setup lang="ts">
 defineProps<{
-  day: { date: string; day: number; currentMonth: boolean; exercises: { name: string; total: number; unit: string; grip?: string | null }[] }
+  day: { date: string; day: number; currentMonth: boolean; exercises: { name: string; total: number; unit: string; grip?: string | null }[]; ghosts: { name: string; total: number; unit: string; grip?: string | null; ghost?: boolean; detail?: string }[] }
   today: string
   selected: boolean
 }>()
@@ -48,5 +49,6 @@ defineEmits<{ select: [date: string] }>()
   .calendar-day-selected { background: rgb(var(--v-theme-primary)); color: white; font-weight: 800; }
   .calendar-day-exercises { display: none; }
   .calendar-day-dot { display: block; width: 6px; height: 6px; border-radius: 50%; background: rgb(76, 175, 80); }
+  .calendar-day-dot-ghost { background: rgb(255, 152, 0); }
 }
 </style>

@@ -72,6 +72,7 @@ Old ids carrying a component-type suffix (`-tf-1`, `-sel-1`) or a `tf-` prefix m
 | `consolidator-group/index.vue` | `cgr` |
 | `workout-my/index.vue` | `wmy` |
 | `workout-exercise/index.vue` | `wex` |
+| `workout-schedule/index.vue` | `wsc` |
 
 ## Page Rule
 

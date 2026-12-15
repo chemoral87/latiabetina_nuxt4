@@ -103,6 +103,14 @@ export class MenuService {
         })
       }
 
+      if (this.hasPermission('workout-my-index') || this.hasPermission('workout-index')) {
+        menu.push({
+          icon: 'mdi-calendar-sync',
+          title: 'Programaciones',
+          to: '/workout-schedule',
+        })
+      }
+
       if (this.hasPermission('workout-exercise-index')) {
         menu.push({
           icon: 'mdi-format-list-bulleted',

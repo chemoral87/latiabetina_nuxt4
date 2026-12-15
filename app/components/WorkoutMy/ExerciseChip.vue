@@ -1,19 +1,22 @@
 <template>
-  <VChip size="small" color="primary" variant="tonal" class="calendar-exercise">
+  <VChip size="small" class="calendar-exercise" :color="exercise.ghost ? 'warning' : 'primary'" :variant="exercise.ghost ? 'outlined' : 'tonal'" :title="exercise.ghost ? `Programado · ${exercise.detail ?? ''}` : undefined">
     <span class="calendar-exercise-name">
       <VIcon v-if="icon" size="14" :title="label" class="calendar-exercise-grip">{{ icon }}</VIcon>
       {{ shortName }}
     </span>
-    <strong>{{ exercise.total }} {{ exercise.unit }}</strong>
+    <strong v-if="exercise.ghost" class="calendar-exercise-ghost">{{ exercise.detail }}</strong>
+    <strong v-else>{{ exercise.total }} {{ exercise.unit }}<template v-if="nextLabel"> · {{ nextLabel }}</template></strong>
   </VChip>
 </template>
 
 <script setup lang="ts">
   import { gripIcon, gripLabel } from '~/constants/workout'
+  import { formatShortDate } from '~/utils/date'
 
-  const props = defineProps<{ exercise: { name: string; total: number; unit: string; grip?: string | null } }>()
+  const props = defineProps<{ exercise: { name: string; total: number; unit: string; grip?: string | null; ghost?: boolean; detail?: string; next?: string } }>()
   const icon = computed(() => gripIcon(props.exercise.grip))
   const label = computed(() => gripLabel(props.exercise.grip))
+  const nextLabel = computed(() => (props.exercise.next ? formatShortDate(props.exercise.next).replace(/\s\d{4}$/, '') : ''))
   const shortName = computed(() =>
     props.exercise.name
       .split(/\s+/)
@@ -50,6 +53,11 @@
   .calendar-exercise strong {
     color: rgb(var(--v-theme-primary));
     text-align: right;
+    white-space: nowrap;
+  }
+  .calendar-exercise-ghost {
+    color: rgb(var(--v-theme-warning));
+    font-size: .7rem;
   }
 
   @media (max-width: 959.98px) {

@@ -86,8 +86,10 @@
                   item-title="title"
                   variant="outlined"
                   :return-object="false"
+                  :rules="[exerciseRule]"
                   :items="exerciseOptions"
                   :disabled="saving || loading"
+                  @update:model-value="syncSchedule(index)"
                 />
               </VCol>
               <VCol sm="3" cols="6">
@@ -141,6 +143,21 @@
                   :disabled="saving || loading"
                 />
               </VCol>
+              <VCol sm="6" cols="12">
+                <VTextField
+                  :id="`wmy-dialog-schedule-${index}`"
+                  v-model.number="row.schedule_interval_days"
+                  min="1"
+                  step="1"
+                  type="number"
+                  density="compact"
+                  variant="outlined"
+                  persistent-placeholder
+                  placeholder="Sin repetir"
+                  label="Repetir cada (días)"
+                  :disabled="saving || loading"
+                />
+              </VCol>
             </VRow>
           </VCard>
 
@@ -178,6 +195,7 @@
     weight_unit: 'kg' | 'lb'
     reps: number | string | null
     duration_seconds: number | string | null
+    schedule_interval_days: number | string | null
   }
 
   interface WorkoutItem {
@@ -190,6 +208,7 @@
       weight_unit: 'lb' | 'kg'
       reps: number | string | null
       duration_seconds: number | string | null
+      schedule_interval_days?: number | string | null
     }[]
   }
 
@@ -208,7 +227,7 @@
     (e: 'save', val: Record<string, unknown>): void
   }>()
 
-  const { WorkoutExercise } = useRepository()
+  const { WorkoutExercise, WorkoutSchedule } = useRepository()
   const { errors, clearErrors } = useValidationErrors()
   const { vrules } = useVrules()
 
@@ -216,6 +235,7 @@
   const saving = ref(false)
   const entriesError = ref('')
   const exerciseOptions = ref<{ id: number; name: string; title: string }[]>([])
+  const scheduleIntervals = ref(new Map<number, number>())
   const weightUnits = [
     { title: 'Libras (lb)', value: 'lb' },
     { title: 'Kilogramos (kg)', value: 'kg' },
@@ -251,6 +271,7 @@
         weight_unit: entry.weight_unit ?? 'kg',
         reps: entry.reps,
         duration_seconds: entry.duration_seconds,
+        schedule_interval_days: entry.schedule_interval_days ?? null,
       }))
     }
     if (rows.value.length === 0) addRow()
@@ -260,7 +281,31 @@
       const gripText = gripLabel(option.grip)
       return { ...option, title: gripText ? `${option.name} · ${gripText}` : option.name }
     })
+
+    const scheduleResponse = await WorkoutSchedule.index<{ data: { workout_exercise_id: number; interval_days: number }[] }>({ itemsPerPage: -1 }).catch(() => null)
+    scheduleIntervals.value = new Map((scheduleResponse?.data ?? []).map(schedule => [schedule.workout_exercise_id, schedule.interval_days]))
+    // Rows that already have a schedule (and were not seeded by the caller) show it.
+    rows.value.forEach(row => {
+      if (row.schedule_interval_days === null) applySchedule(row)
+    })
   })
+
+  function applySchedule(row: EntryRow) {
+    const id = Number(row.workout_exercise_id)
+    row.schedule_interval_days = id && scheduleIntervals.value.has(id) ? scheduleIntervals.value.get(id)! : null
+  }
+
+  function syncSchedule(index: number) {
+    applySchedule(rows.value[index]!)
+  }
+
+  // Free text typed into the combobox is a string that matches no exercise id:
+  // force a pick from the list. Ids from the list or an existing workout pass.
+  function exerciseRule(value: unknown) {
+    if (value === null || value === undefined || value === '') return true
+    if (typeof value === 'number') return true
+    return exerciseOptions.value.some(option => String(option.id) === value) || 'Selecciona un ejercicio de la lista'
+  }
 
   function today(): string {
     const now = new Date()
@@ -269,7 +314,7 @@
   }
 
   function addRow() {
-    rows.value.push({ workout_exercise_id: null, weight: null, weight_unit: 'lb', reps: null, duration_seconds: null })
+    rows.value.push({ workout_exercise_id: null, weight: null, weight_unit: 'lb', reps: null, duration_seconds: null, schedule_interval_days: null })
   }
 
   function removeRow(index: number) {
@@ -296,6 +341,7 @@
         weight_unit: row.weight_unit,
         reps: row.reps === '' ? null : row.reps,
         duration_seconds: row.duration_seconds === '' ? null : row.duration_seconds,
+        schedule_interval_days: row.schedule_interval_days === '' || row.schedule_interval_days === null ? null : Number(row.schedule_interval_days),
         order: index,
       }))
 

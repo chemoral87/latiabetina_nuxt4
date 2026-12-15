@@ -18,6 +18,7 @@ import { createProfessionalRepository } from '~/repositories/ProfessionalReposit
 import { createLogEntryRepository } from '~/repositories/LogEntryRepository'
 import { createWorkoutRepository } from '~/repositories/WorkoutRepository'
 import { createWorkoutExerciseRepository } from '~/repositories/WorkoutExerciseRepository'
+import { createWorkoutScheduleRepository } from '~/repositories/WorkoutScheduleRepository'
 
 export function useRepository() {
   const { $api } = useApi()
@@ -48,5 +49,6 @@ export function useRepository() {
     LogEntry: createLogEntryRepository($api),
     Workout: createWorkoutRepository($api),
     WorkoutExercise: createWorkoutExerciseRepository($api),
+    WorkoutSchedule: createWorkoutScheduleRepository($api),
   }
 }
