@@ -10,7 +10,9 @@ const UNKNOWN_ERROR_MESSAGE = 'Ha ocurrido un error inesperado'
 // 403 is included so backend permission denials surface as a danger snackbar.
 // 409 is included so business-rule conflicts (e.g. one listing per user)
 // surface their `message` as a danger snackbar.
-const MESSAGE_ERROR_STATUSES = [401, 403, 404, 405, 409, 500]
+// 400 is included so business-rule rejections (e.g. an ineligible
+// consolidator) surface their `error` instead of failing silently.
+const MESSAGE_ERROR_STATUSES = [400, 401, 403, 404, 405, 409, 500]
 let lastErrorKey = ''
 let lastErrorAt = 0
 

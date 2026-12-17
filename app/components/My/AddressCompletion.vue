@@ -15,7 +15,7 @@
         @update:model-value="onInput"
       />
     </template>
-    <VList height="180" density="compact" class="overflow-y-auto">
+    <VList height="132" density="compact" class="overflow-y-auto">
       <VListItem
         v-for="(s, i) in suggestions"
         :key="i"
@@ -77,7 +77,7 @@
       try {
         searching.value = true
         suggestions.value = await searchAddresses(query)
-        menu.value = true
+        menu.value = suggestions.value.length > 0
       } catch {
         suggestions.value = []
         menu.value = false

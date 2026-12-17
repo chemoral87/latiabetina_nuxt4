@@ -22,8 +22,8 @@
         {{ asRec(item).consolidator ? `${(asRec(item).consolidator as Record<string, unknown>).name} ${(asRec(item).consolidator as Record<string, unknown>).last_name}` : "N/A" }}
       </template>
 
-      <template #[`item.churchMember`]="{ item }">
-        {{ asRec(item).churchMember ? `${(asRec(item).churchMember as Record<string, unknown>).name} ${(asRec(item).churchMember as Record<string, unknown>).last_name}` : "N/A" }}
+      <template #[`item.church_member`]="{ item }">
+        {{ asRec(item).church_member ? `${(asRec(item).church_member as Record<string, unknown>).name} ${(asRec(item).church_member as Record<string, unknown>).last_name}` : "N/A" }}
       </template>
 
       <template #[`item.changer`]="{ item }">
@@ -98,7 +98,7 @@ const asRec = (i: unknown) => i as Record<string, unknown>;
 const sortBy = ref<{ key: string; order: "asc" | "desc" }[]>([...props.initialSortBy] as { key: string; order: "asc" | "desc" }[]);
 
 const headers: Header[] = [
-  { title: "Miembro", value: "churchMember", sortable: false },
+  { title: "Miembro", value: "church_member", sortable: false },
   { title: "Consolidador", value: "consolidator", sortable: false },
   { title: "Acción", value: "action", sortable: true },
   { title: "Realizado por", value: "changer", sortable: false },
