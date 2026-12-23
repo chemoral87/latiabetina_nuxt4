@@ -7,7 +7,7 @@
     </thead>
     <tbody>
       <tr v-for="week in weeks" :key="week[0].date">
-        <td v-for="day in week" :key="day.date" class="calendar-cell" :class="{ 'calendar-cell-muted': !day.currentMonth }">
+        <td v-for="day in week" :key="day.date" class="calendar-cell" :class="{ 'calendar-cell-muted': !day.currentMonth, 'calendar-cell-active': day.date === selected }">
           <WorkoutMyDayCell :day="day" :today="today" :selected="day.date === selected" @select="$emit('select', $event)" />
         </td>
       </tr>
@@ -30,6 +30,8 @@ defineEmits<{ select: [date: string] }>()
 .calendar-grid :deep(table) { width: 100%; table-layout: fixed; }
 .calendar-grid :deep(td.calendar-cell) { background: rgb(var(--v-theme-surface)); padding: 0 !important; vertical-align: top !important; overflow: hidden; border-right: 1px solid rgb(var(--v-theme-surface-variant)); border-bottom: 1px solid rgb(var(--v-theme-surface-variant)); }
 .calendar-grid :deep(td.calendar-cell.calendar-cell-muted) { opacity: .45; }
+.calendar-grid :deep(td.calendar-cell.calendar-cell-active) { position: relative; background: rgba(var(--v-theme-primary), .10); }
+.calendar-grid :deep(td.calendar-cell.calendar-cell-active)::after { content: ''; position: absolute; inset: 0; box-sizing: border-box; border: 2px solid rgb(var(--v-theme-primary)); pointer-events: none; z-index: 1; }
 .calendar-grid :deep(td.calendar-cell:nth-child(7n)) { border-right: 0; }
 .calendar-grid :deep(tbody tr:last-child td.calendar-cell) { border-bottom: 0; }
 .calendar-weekday { background: rgb(var(--v-theme-primary)); color: white; padding: 10px 8px; text-align: center; font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }

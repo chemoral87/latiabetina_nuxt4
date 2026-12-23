@@ -2,22 +2,21 @@
   <div class="day-exercises rounded-lg pa-3">
     <div class="text-subtitle-1 font-weight-bold text-capitalize mb-2">{{ label }}</div>
     <div v-if="!exercises.length && !ghosts.length" class="text-medium-emphasis text-body-2">Sin ejercicios</div>
-    <div
-      v-for="(exercise, index) in exercises"
-      :id="`wmy-day-exercise-${index}`"
-      :key="`${exercise.name}|${exercise.grip ?? ''}`"
-      class="day-exercise d-flex align-center justify-space-between py-1">
-      <span class="day-exercise-name d-flex align-center">
-        <VIcon v-if="gripIcon(exercise.grip)" size="16" class="mr-2" color="primary" :title="gripLabel(exercise.grip)">{{ gripIcon(exercise.grip) }}</VIcon>
-        <span class="text-truncate">{{ exercise.name }}</span>
+    <div v-for="(exercise, index) in exercises" :id="`wmy-day-exercise-${index}`" :key="`${exercise.name}|${exercise.grip ?? ''}`" class="day-exercise d-flex align-center py-1">
+      <span class="day-exercise-name d-flex flex-column w-100">
+        <span class="d-flex align-center">
+          <VIcon v-if="gripIcon(exercise.grip)" size="16" class="mr-2" color="primary" :title="gripLabel(exercise.grip)">{{ gripIcon(exercise.grip) }}</VIcon>
+          <span class="text-truncate">{{ exercise.name }}</span>
+        </span>
+        <strong class="text-primary text-right">{{ exercise.total }} {{ exercise.unit }}</strong>
       </span>
-      <strong class="text-primary ml-2">{{ exercise.total }} {{ exercise.unit }}<template v-if="exercise.next"> · {{ shortDate(exercise.next) }}</template></strong>
     </div>
     <div
       v-for="(exercise, index) in ghosts"
       :id="`wmy-day-ghost-${index}`"
       :key="`ghost-${exercise.name}|${exercise.grip ?? ''}`"
-      class="day-exercise d-flex align-center justify-space-between py-1">
+      class="day-exercise d-flex align-center justify-space-between py-1"
+    >
       <span class="day-exercise-name d-flex align-center">
         <VIcon v-if="gripIcon(exercise.grip)" size="16" class="mr-2" color="warning" :title="gripLabel(exercise.grip)">{{ gripIcon(exercise.grip) }}</VIcon>
         <span class="text-truncate">{{ exercise.name }}</span>
@@ -55,6 +54,10 @@
 </script>
 
 <style scoped>
-  .day-exercises { border: 1px solid rgb(var(--v-theme-surface-variant)); }
-  .day-exercise-name { min-width: 0; }
+  .day-exercises {
+    border: 1px solid rgb(var(--v-theme-surface-variant));
+  }
+  .day-exercise-name {
+    min-width: 0;
+  }
 </style>

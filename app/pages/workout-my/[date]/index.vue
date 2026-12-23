@@ -172,7 +172,9 @@
   // A 0 target (bodyweight only) has nothing to complete, so it never stays.
   function ghostTarget(schedule: Schedule): SessionTotals | null {
     if (isNextOccurrence(schedule)) return schedule.summary ?? null
-    if (schedule.last_date === date && (schedule.previous?.total ?? 0) > 0) return schedule.previous ?? null
+    // Bodyweight sessions have total 0; reps/duration still make them a target.
+    const previous = schedule.previous
+    if (schedule.last_date === date && previous && (previous.reps || previous.total || previous.duration)) return previous
     return null
   }
   function addExercise() {
@@ -336,8 +338,13 @@
       if (!target) continue
       const done = captured(schedule.workout_exercise_id)
       const faltante = Math.round(((Number(target.total) || 0) - done.total) * 100) / 100
-      // A target of 0 (bodyweight only) has nothing to complete: keep the row.
-      if (target.total && faltante <= 0) continue
+      const repsLeft = Math.max(0, (Number(target.reps) || 0) - done.reps)
+      const durationLeft = Math.max(0, (Number(target.duration) || 0) - done.duration)
+      // Weighted sessions complete by total; bodyweight ones by reps/duration.
+      const complete = target.total
+        ? faltante <= 0
+        : ((target.reps ?? 0) > 0 || (target.duration ?? 0) > 0) && repsLeft === 0 && durationLeft === 0
+      if (complete) continue
       list.push({
         ghost: true,
         workout: null,

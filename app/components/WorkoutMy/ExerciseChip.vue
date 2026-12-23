@@ -1,5 +1,5 @@
 <template>
-  <VChip size="small" class="calendar-exercise" :color="exercise.ghost ? 'warning' : 'primary'" :variant="exercise.ghost ? 'outlined' : 'tonal'" :title="exercise.ghost ? `Programado · ${exercise.detail ?? ''}` : undefined">
+  <VChip size="small" class="calendar-exercise" :color="exercise.ghost ? 'warning' : 'primary'" :variant="exercise.ghost ? 'outlined' : 'tonal'" :class="{ 'calendar-exercise-pending': exercise.ghost }" :title="exercise.ghost ? `Programado · ${exercise.detail ?? ''}` : undefined">
     <span class="calendar-exercise-name">
       <VIcon v-if="icon" size="14" :title="label" class="calendar-exercise-grip">{{ icon }}</VIcon>
       {{ shortName }}
@@ -58,6 +58,14 @@
   .calendar-exercise-ghost {
     color: rgb(var(--v-theme-warning));
     font-size: .7rem;
+  }
+  .calendar-exercise.calendar-exercise-pending {
+    color: rgb(var(--v-theme-warning));
+    border-color: rgb(var(--v-theme-warning));
+    background: rgba(var(--v-theme-warning), .14);
+  }
+  .calendar-exercise strong.calendar-exercise-ghost {
+    color: rgb(var(--v-theme-warning));
   }
 
   @media (max-width: 959.98px) {

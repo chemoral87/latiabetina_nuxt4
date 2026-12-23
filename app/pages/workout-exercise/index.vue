@@ -39,13 +39,15 @@
               <VIcon>mdi-view-grid</VIcon>
             </VBtn>
           </VBtnToggle>
-          <VBtn id="wex-refresh-btn" class="mr-4" color="primary" :loading="loading" variant="outlined" @click="refreshExercises">
+          <VBtn id="wex-refresh-btn" color="primary" :loading="loading" variant="outlined" @click="refreshExercises">
             <VIcon start>mdi-reload</VIcon>
             Refrescar
           </VBtn>
+        </VCol>
+        <VCol cols="auto" class="d-flex align-center">
           <VBtn id="wex-new-btn" color="success" :disabled="!canManage" @click="newExercise">
             <VIcon start>mdi-plus</VIcon>
-            Nuevo Ejercicio
+            Nuevo
           </VBtn>
         </VCol>
 
